@@ -17,12 +17,15 @@ const stateLabel=(locale:Locale,state:string)=>locale==="ro"?(states[state]??sta
 type RequestRow={id:string;owner:string|null;status:string;source:string;payload:string;created:string};
 type Quote={request_id:string;revision:number;scope:string;milestones:string;exclusions:string;amount:number;currency:string;state:string};
 function Empty({locale}:{locale:Locale}) {return <p className="empty glass">{copy(locale,["Nothing here yet.","Nu există înregistrări încă."])}</p>;}
-function Badge({locale,status}:{locale:Locale;status:string}) {return <span className={"chip state-"+status}>{stateLabel(locale,status)}</span>;}
+function Badge({locale,status,test=false}:{locale:Locale;status:string;test?:boolean}) {
+  const label=test&&status==="paid"?copy(locale,["Test order confirmed","Comandă de test confirmată"]):stateLabel(locale,status);
+  return <span className={"chip state-"+status}>{label}</span>;
+}
 function OrderList({locale,orders,download=false,admin=false}:{locale:Locale;orders:Order[];download?:boolean;admin?:boolean}) {
   if(!orders.length)return <Empty locale={locale}/>;
   const t=(en:string,ro:string)=>copy(locale,[en,ro]);
   return <div className="stack">{orders.map(order=><article className="glass row-card" key={order.id}><div><strong>{JSON.parse(order.graph).name}</strong><p>{currency(locale,order.amount,order.currency)} · {order.mode==="simulation"?t("Simulation","Simulare"):"Stripe test"} · {order.created} UTC</p>{admin&&<p className="mono">{order.id} · {order.provider_session??"—"} · {order.payment??"—"}</p>}</div>
-  <div className="button-row"><Badge locale={locale} status={order.status}/>{download?<a className="button button-secondary" href={`/api/download/${order.id}`}><Download size={15}/>{t("Download ZIP","Descarcă ZIP")}</a>:!admin&&<Link className="button button-secondary" href={`/${locale}/checkout/${order.id}`}>{t("Open","Deschide")}<ArrowUpRight size={15}/></Link>}</div></article>)}</div>;
+  <div className="button-row"><Badge locale={locale} status={order.status} test/>{download?<a className="button button-secondary" href={`/api/download/${order.id}`}><Download size={15}/>{t("Download ZIP","Descarcă ZIP")}</a>:!admin&&<Link className="button button-secondary" href={`/${locale}/checkout/${order.id}`}>{t("Open","Deschide")}<ArrowUpRight size={15}/></Link>}</div></article>)}</div>;
 }
 export async function CheckoutStatus({locale,id,cancelled}:{locale:Locale;id:string;cancelled:boolean}) {
   const user=await account();
@@ -30,7 +33,7 @@ export async function CheckoutStatus({locale,id,cancelled}:{locale:Locale;id:str
   const order=user?db().prepare("SELECT * FROM orders WHERE id=? AND owner=?").get(id,user.id) as Order|undefined:undefined;
   if(!order)return null;
   return <><Intro tag={t("CHECKOUT / TEST","PLATĂ / TEST")} title={JSON.parse(order.graph).name} description={order.mode==="simulation"?t("Local checkout simulation. No payment is collected.","Simulare locală. Nu se încasează nicio sumă."):t("Stripe test checkout. Payment confirmation comes from the verified webhook.","Plată de test Stripe. Confirmarea vine de la webhookul verificat.")}/>
-    <article className="glass form-panel stack"><div className="button-row"><strong>{currency(locale,order.amount,order.currency)}</strong><Badge locale={locale} status={order.status}/></div>
+    <article className="glass form-panel stack"><div className="button-row"><strong>{t("Test total","Total de test")}: {currency(locale,order.amount,order.currency)}</strong><Badge locale={locale} status={order.status} test/></div>
     {cancelled&&order.status==="pending"&&<p>{t("You left Stripe Checkout. The order remains pending until Stripe reports a result.","Ai părăsit pagina Stripe Checkout. Comanda rămâne în așteptare până la confirmarea Stripe.")}</p>}
     {order.status==="pending" && order.mode==="simulation" && <form className="button-row" action={simulate}><input type="hidden" name="locale" value={locale}/><input type="hidden" name="id" value={order.id}/>
       <button className="button button-primary" name="status" value="paid">{t("Simulate payment success","Simulează plata reușită")}</button>
@@ -46,7 +49,7 @@ export async function Workspace({locale,admin=false,tab}:{locale:Locale;admin?:b
   if(!user || (admin&&user.role!=="admin"))return <>
     <Intro tag={admin?t("blen. / Administration","blen. / Administrare"):t("blen. / Workspace","blen. / Spațiu de lucru")} title={admin?t("Administration","Administrare"):t("Your workspace","Spațiul tău de lucru")}
       description={admin?t("Local administrative records require an administrator session.","Înregistrările administrative necesită o sesiune de administrator."):t("Sign in to reopen workflows, see test orders and track project requests.","Intră în cont pentru fluxuri salvate, comenzi de test și urmărirea cererilor.")}/>
-    <div className="glass form-panel stack">{admin?<><p>{t("The local admin demo can read and edit all synthetic records on this machine.","Demo-ul admin local poate citi și edita toate înregistrările fictive de pe acest dispozitiv.")}</p>{previewEnabled()&&<AuthForm mode="admin-demo" locale={locale} next="" configured={false}/>}</>:<Link className="button button-primary" href={`/${locale}/login`}>{t("Sign in","Intră în cont")}</Link>}</div></>;
+    <div className="glass form-panel stack">{admin?<><p>{t("The local admin demo can read and edit synthetic records. Starting it replaces the active demo session in this browser.","Demonstrația de administrare poate citi și edita înregistrări fictive. Pornirea ei înlocuiește sesiunea de test din acest browser.")}</p>{previewEnabled()&&<AuthForm mode="admin-demo" locale={locale} next="" configured={false}/>}</>:<Link className="button button-primary" href={`/${locale}/login`}>{t("Sign in","Intră în cont")}</Link>}</div></>;
   const subpages=admin?[["",t("Overview","Prezentare")],["products",t("Products","Produse")],["orders",t("Orders","Comenzi")],["customers",t("Customers","Clienți")],["requests",t("Requests","Cereri")],["quotes",t("Quotes","Oferte")],["automations",t("Automations","Automatizări")],["settings",t("Settings","Setări")]]:
     [["",t("Overview","Prezentare")],["automations",t("Automations","Automatizări")],["orders",t("Orders","Comenzi")],["downloads",t("Downloads","Descărcări")],["requests",t("Requests","Cereri")],["settings",t("Settings","Setări")]];
   subpages.splice(subpages.findIndex(([key])=>key==="requests")+1,0,["consulting",t("Consulting","Consultanță")]);
@@ -78,14 +81,29 @@ export async function Workspace({locale,admin=false,tab}:{locale:Locale;admin?:b
     {user.kind==="supabase"&&<Link href={`/${locale}/forgot-password?recovery=1`}>{t("Change password","Schimbă parola")}</Link>}
     <form action={signOut}><input type="hidden" name="locale" value={locale}/><button className="button button-secondary">{t("Sign out","Ieși din cont")}</button></form></div>;
   else {
-    const totals=admin?[
-      [t("Requests","Cereri"),"requests","1=1"],[t("New requests","Cereri noi"),"requests","status='new'"],
-      [t("Test orders","Comenzi de test"),"orders","1=1"],[t("Saved automations","Automatizări salvate"),"workflows","1=1"],
-    ].map(([label,table,where])=>[label,Number(connection.prepare(`SELECT COUNT(*) AS total FROM ${table} WHERE ${where}`).get()?.total)]):
-      [[t("Saved automations","Automatizări salvate"),workflows.length],[t("Test orders","Comenzi de test"),orders.length],[t("Project requests","Cereri de proiect"),requests.length]];
-    content=<div className="stats">{totals.map(([label,value])=><article className="glass stat" key={label}><span>{value}</span><strong>{label}</strong></article>)}</div>;
+    content=<div className="workspace-overview stack">
+      <section className="glass form-panel stack">
+        <h2>{t("Pick up where you left off","Continuă de unde ai rămas")}</h2>
+        <p>{admin?t("Review local test requests, quotations and product records.","Verifică cererile, ofertele și produsele din demonstrația locală."):t("Open a workflow or follow the progress of a request you saved.","Deschide un flux sau urmărește progresul unei cereri salvate.")}</p>
+        <div className="button-row"><Link className="button button-primary" href={"/"+locale+(admin?"/admin/requests":"/builder")}>{admin?t("Review requests","Verifică cererile"):t("Open builder","Deschide editorul")}</Link>
+        <Link className="button button-secondary" href={"/"+locale+"/"+type+"/consulting"}>{t("Consulting workspace","Spațiu de consultanță")}</Link></div>
+      </section>
+      <section className="glass form-panel stack">
+        <h2>{t("Recent workflows","Fluxuri recente")}</h2>
+        {workflows.length?<ul className="record-list">{workflows.slice(0,3).map(row=><li key={String(row.id)}>
+          {admin?<strong>{JSON.parse(String(row.graph)).name}</strong>:<Link href={"/"+locale+"/builder?workflow="+String(row.id)}>{JSON.parse(String(row.graph)).name}</Link>}
+        </li>)}</ul>:<p>{t("Saved workflows will appear here.","Fluxurile salvate vor apărea aici.")}</p>}
+        {!!workflows.length&&<Link className="text-link" href={"/"+locale+"/"+type+"/automations"}>{t("View all workflows","Vezi toate fluxurile")}</Link>}
+      </section>
+    </div>;
   }
   return <><Intro tag={admin?t("blen. / Administration","blen. / Administrare"):t("blen. / Workspace","blen. / Spațiu de lucru")} title={subpages.find(([key])=>key===(tab??""))?.[1]??""}
     description={admin?t("Administrative workspace for local demonstration data.","Spațiu administrativ pentru datele fictive locale."):t("Workflows, downloads and project updates in one place.","Fluxuri, descărcări și proiecte într-un singur loc.")}/>
-    <nav className="tabs" aria-label={t("Workspace sections","Secțiunile contului")}>{subpages.map(([key,label])=><Link key={key} aria-current={key===(tab??"")?"page":undefined} href={`/${locale}/${type}${key?"/"+key:""}`}>{label}</Link>)}</nav>{content}</>;
+    <div className="workspace-layout">
+      <details className="workspace-mobile-nav"><summary>{t("Workspace sections","Secțiunile contului")}</summary>
+        <nav aria-label={t("Workspace sections","Secțiunile contului")}>{subpages.map(([key,label])=><Link key={key} aria-current={key===(tab??"")?"page":undefined} href={"/"+locale+"/"+type+(key?"/"+key:"")}>{label}</Link>)}</nav>
+      </details>
+      <nav className="workspace-rail" aria-label={t("Workspace sections","Secțiunile contului")}>{subpages.map(([key,label])=><Link key={key} aria-current={key===(tab??"")?"page":undefined} href={"/"+locale+"/"+type+(key?"/"+key:"")}>{label}</Link>)}</nav>
+      <div className="workspace-content">{content}</div>
+    </div></>;
 }

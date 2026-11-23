@@ -6,18 +6,18 @@ test("bilingual home, reduced motion, responsive layout and legacy Ops handoff",
   const errors:string[]=[];
   page.on("pageerror",error=>errors.push(error.message));
   await page.emulateMedia({reducedMotion:"reduce"});
-  for(const width of [390,768,1440]){
+  for(const width of [320,390,768,1024,1440]){
     await page.setViewportSize({width,height:900});
     await page.goto("/en");
-    await expect(page.getByRole("heading",{level:1})).toContainText("Smarter systems.");
+    await expect(page.getByRole("heading",{level:1})).toContainText("Make work clearer.");
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    await page.getByRole("button",{name:/Human decisions/}).click();
-    await expect(page.getByRole("status")).toContainText("resolve exceptions");
-    await expect(page.locator(".hero .button-primary")).toHaveAttribute("href","/en/services");
-    await expect(page.locator(".hero .button-primary")).toHaveText("Explore our services");
-    await expect(page.locator("#services a.pillar")).toHaveCount(3);
-    await expect(page.getByRole("navigation",{name:"Local demos"}).getByRole("link",{name:"Automation Builder"})).toHaveAttribute("href","/en/builder");
-    await expect(page.locator("#main-nav a").first()).toHaveAttribute("href","/en");
+    await page.getByRole("button",{name:"Human review",exact:true}).click();
+    await expect(page.locator("#request-workflow").getByRole("status")).toContainText("operations lead");
+    await expect(page.locator(".blen-opening .button-primary")).toHaveAttribute("href","/en/contact?engagement=implementation");
+    await expect(page.locator(".blen-opening .button-primary")).toHaveText("Discuss a project");
+    await expect(page.locator("#services .service-row")).toHaveCount(3);
+    await expect(page.getByRole("navigation",{name:"Explore",exact:true}).getByRole("link",{name:"Automation Builder"})).toHaveAttribute("href","/en/builder");
+    await expect(page.getByRole("link",{name:"blen.",exact:true}).first()).toHaveAttribute("href","/en");
     if(width!==768){await page.evaluate(()=>window.scrollTo(0,0));await page.screenshot({path:testInfo.outputPath("home-"+width+".png")});}
     if(width===390) {
       await page.getByRole("button",{name:"Menu",exact:true}).click();
@@ -31,9 +31,9 @@ test("bilingual home, reduced motion, responsive layout and legacy Ops handoff",
     if(width===1440)await page.screenshot({path:testInfo.outputPath("builder-1440.png")});
   }
   await page.goto("/ro");
-  await expect(page.getByRole("heading",{level:1})).toHaveText("Sisteme mai inteligente. Afaceri mai eficiente.");
-  await expect(page.locator(".hero .button-primary")).toHaveAttribute("href","/ro/services");
-  await page.getByRole("button",{name:/Decizii umane/}).click();
+  await expect(page.getByRole("heading",{level:1})).toHaveText("Procese clare. Soluții utile.");
+  await expect(page.locator(".blen-opening .button-primary")).toHaveAttribute("href","/ro/contact?engagement=implementation");
+  await page.getByRole("button",{name:"Decizie umană",exact:true}).click();
   await page.evaluate(()=>window.scrollTo(0,0));
   await page.screenshot({path:testInfo.outputPath("home-ro-1440.png")});
   await page.goto("/ro/services");

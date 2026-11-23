@@ -6,11 +6,25 @@ test("blen. systems diagram, retained workflow motion and reduced-motion support
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/en");
-  const system = page.locator(".systems-visual");
-  await expect(system.getByRole("button",{name:/Rules & routing/})).toHaveAttribute("aria-pressed","true");
-  await system.getByRole("button",{name:/Shared reporting/}).click();
-  await expect(system.getByRole("status")).toContainText("Record outcomes");
-  await expect(page.locator("body")).toHaveCSS("color","rgb(23, 26, 36)");
+  const system = page.locator("#request-workflow");
+  await expect(system.getByRole("button",{name:"Human review",exact:true})).toHaveAttribute("aria-pressed","true");
+  await system.getByRole("button",{name:"Follow this request"}).click();
+  await expect(system.getByRole("button",{name:"Request",exact:true})).toHaveAttribute("aria-pressed","true");
+  const review=system.getByRole("button",{name:"Continue example approval"});
+  await expect(review).toBeVisible({timeout:10000});
+  await expect(system.getByRole("status")).toContainText("operations lead");
+  await review.click();
+  await expect(system.getByRole("status")).toContainText("decision history");
+  await expect(page.locator("body")).toHaveCSS("color","rgb(27, 37, 40)");
+  const effects=page.getByRole("button",{name:"Reduce transparency"});
+  await effects.click();
+  await expect(page.locator(".request-inspection")).toHaveCSS("backdrop-filter","none");
+  await effects.click();
+  await page.emulateMedia({forcedColors:"active"});
+  await expect(page.locator(".request-inspection")).toHaveCSS("backdrop-filter","none");
+  await expect(system.getByRole("button",{name:"Record",exact:true})).toHaveAttribute("aria-pressed","true");
+  await page.emulateMedia({forcedColors:"none"});
+  await page.evaluate(()=>window.scrollTo(0,0));
   await page.screenshot({ path: info.outputPath("blen-home-desktop.png") });
 
   await page.goto("/en/services");
@@ -23,6 +37,7 @@ test("blen. systems diagram, retained workflow motion and reduced-motion support
 
   await page.goto("/en/ops");
   const workflow = page.locator(".motion-workflow");
+  await workflow.scrollIntoViewIfNeeded();
   await expect(workflow).toHaveAttribute("data-active", "true");
   await expect(workflow).toHaveAttribute("data-running", "true");
   await expect(workflow.getByRole("status")).toHaveText("Simulation complete", { timeout: 12000 });
@@ -48,9 +63,9 @@ test("blen. systems diagram, retained workflow motion and reduced-motion support
   await page.screenshot({ path: info.outputPath("blen-advisory-mobile.png") });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/ro/builder");
-  await expect(page.getByRole("button", { name: "Curățare date Excel", exact: true })).toHaveCSS("color", "rgb(23, 26, 36)");
+  await expect(page.getByRole("button", { name: "Curățare date Excel", exact: true })).toHaveCSS("color", "rgb(27, 37, 40)");
   await expect(page.locator(".react-flow__node")).toHaveCount(5);
   await expect(page.locator(".react-flow__node").first()).toBeVisible();
-  await page.screenshot({ path: info.outputPath("blen-builder-desktop.png"), caret: "initial" });
+  await page.screenshot({ path: info.outputPath("blen-builder-desktop.png") });
   expect(errors).toEqual([]);
 });

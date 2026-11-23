@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Logo, Navigation } from "@/components/shell";
+import { Logo, Navigation, ReducedEffects } from "@/components/shell";
 import { copy, type Locale } from "@/domain/catalog";
 import { brand, indexingEnabled, opsName, siteDescription, siteOrigin, tagline } from "@/domain/site-config";
 import { previewEnabled } from "@/server/config";
@@ -31,29 +31,38 @@ export default async function Layout({ children, params }: { children: React.Rea
   const locale: Locale = value;
   const t = (en: string, ro: string) => copy(locale, [en, ro]);
   const preview = previewEnabled();
-  const links = [
-    ["services", t("Services", "Servicii")], ["solutions", t("Solutions", "Soluții")],
-    ["how-it-works", t("How it works", "Cum lucrăm")], ["about", t("About", "Despre")],
-    ["ops", opsName], ["privacy", t("Privacy", "Confidențialitate")], ["cookies", t("Cookies", "Module cookie")],
-    ["terms", t("Terms", "Termeni")], ["provider", t("Provider", "Prestator")], ["complaints", t("Complaints", "Reclamații")],
+  const groups = [
+    {title:t("Services","Servicii"),links:[
+      ["services/business-consulting",t("Business consulting","Consultanță de business")],
+      ["services/intelligent-automation",t("AI and automation","AI și automatizare")],
+      ["services/software-integrations",t("Software and integrations","Software și integrări")],
+      ["consulting/business-diagnostic",t("Process diagnostic","Diagnostic de proces")],
+    ]},
+    {title:t("Explore","Explorează"),links:[
+      ["solutions",t("Solutions","Soluții")],["builder",t("Automation Builder","Editor de automatizări")],
+      ["marketplace",t("Marketplace","Catalog")],["ops",opsName],
+      ...(preview?[["admin",t("Admin demo","Demonstrație admin")]]:[]),
+    ]},
+    {title:t("Company","Companie"),links:[
+      ["about",t("About","Despre")],["how-it-works",t("How we work","Cum lucrăm")],
+      ["faq",t("FAQ","Întrebări frecvente")],["contact",t("Contact and audit","Contact și audit")],
+      ["contact?engagement=implementation",t("Discuss a project","Discută un proiect")],
+    ]},
+    {title:t("Legal","Informații legale"),links:[
+      ["privacy",t("Privacy","Confidențialitate")],["cookies",t("Cookies","Module cookie")],
+      ["terms",t("Terms","Termeni")],["provider",t("Provider","Prestator")],["complaints",t("Complaints","Reclamații")],
+      ["delivery",t("Delivery","Livrare")],["refunds",t("Refunds","Rambursări")],["licensing",t("Licensing","Licențe")],
+    ]},
   ];
   return <html lang={locale} data-scroll-behavior="smooth"><body>
     <a className="skip" href="#main">{t("Skip to content", "Sari la conținut")}</a>
     <Navigation locale={locale} preview={preview} />
     <main id="main" className="shell">{children}</main>
     <footer><div className="footer-inner">
-      <div><Logo locale={locale} /><p>{copy(locale, tagline)}</p>{preview && <p>{t("Local preview", "Previzualizare locală")}</p>}</div>
-      <div className="footer-links">
-        {links.map(([slug, label]) => <Link key={slug} href={`/${locale}/${slug}`}>{label}</Link>)}
-        {preview && <nav className="footer-links preview-links" aria-label={t("Local demos", "Demonstrații locale")}>
-          {[
-            ["builder", t("Automation Builder", "Editor de automatizări")], ["marketplace", t("Marketplace", "Catalog")],
-            ["delivery", t("Delivery", "Livrare")], ["refunds", t("Refunds", "Rambursări")],
-            ["licensing", t("Licensing", "Licențe")], ["admin", t("Admin demo", "Demo administrare")],
-          ].map(([slug, label]) => <Link key={slug} href={`/${locale}/${slug}`}>{label}</Link>)}
-        </nav>}
-      </div>
-      <Link className="footer-cta" href={`/${locale}/contact?engagement=implementation`}>{t("Let's talk", "Hai să discutăm")}</Link>
+      <div><Logo locale={locale} /><p>{t("Process consulting, automation and custom software.","Consultanță de proces, automatizare și software la comandă.")}</p>{preview&&<p>{t("Local preview","Previzualizare locală")}</p>}<div className="footer-group"><ReducedEffects locale={locale}/></div></div>
+      {groups.map(group=><nav className="footer-group" key={group.title} aria-label={group.title}><strong>{group.title}</strong>
+        {group.links.map(([slug,label])=><Link key={slug} href={"/"+locale+"/"+slug}>{label}</Link>)}
+      </nav>)}
     </div></footer>
   </body></html>;
 }

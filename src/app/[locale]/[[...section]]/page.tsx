@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { ArrowRight, Boxes, Check, FileSpreadsheet, LockKeyhole } from "lucide-react";
+import { ArrowRight, Check, LockKeyhole } from "lucide-react";
 import { catalog, copy, currency, services, statusLabel, type Locale, type Copy } from "@/domain/catalog";
 import { template, templates, type Template, type Workflow } from "@/domain/workflow";
 import { account } from "@/server/auth";
@@ -13,7 +13,10 @@ import { prices } from "@/server/commerce";
 import { publicProducts } from "@/server/catalog";
 import { Builder } from "@/components/builder";
 import { AuthForm, CheckoutForm, RequestForm } from "@/components/forms";
-import { Home,Intro,Methodology,PillarGrid,ServiceGrid,SolutionGrid } from "@/components/marketing";
+import { Home,Intro,Methodology,PillarGrid,ServiceArtifact,ServiceGrid,SolutionGrid } from "@/components/marketing";
+import { ServiceDetail } from "@/components/service-detail";
+import { ProductExcerpt } from "@/components/product-excerpt";
+import { OpsDesk } from "@/components/ops-desk";
 import { Market } from "@/components/market";
 import { WorkflowVisual } from "@/components/workflow-visual";
 import { CheckoutStatus,Workspace } from "@/components/workspace";
@@ -80,34 +83,22 @@ export default async function Page({params,searchParams}:PageProps) {
     if(slug!=="business-diagnostic")notFound();
     const user=await account();
     return <><Intro tag="blen." title={copy(locale,diagnosticTitle)} description={t("Describe one process in five steps to get a preliminary assessment. Use fictional information for local testing.","Descrie un proces în cinci pași pentru a primi o evaluare preliminară. Folosește informații fictive pentru testarea locală.")}>
-      {!user&&previewEnabled()&&<p className="advisory-intro-link"><Link href={href("login?next="+encodeURIComponent(href("consulting/business-diagnostic")))}>{t("Sign in before starting to track your submission in your account","Intră în cont înainte de a începe ca să urmărești evaluarea trimisă")}</Link></p>}
+      {!user&&previewEnabled()&&<p className="advisory-intro-link"><Link href={href("login?next="+encodeURIComponent(href("consulting/business-diagnostic")))}>{t("Sign in before starting to track a locally saved assessment","Intră în cont înainte de a începe ca să urmărești evaluarea salvată local")}</Link></p>}
     </Intro><BusinessDiagnostic locale={locale} token={randomUUID()} tracking={Boolean(user)} enabled={previewEnabled()} inboxEmail={contact()}/></>;
   }
   if(root==="solutions"&&!slug) return <>
-    <Intro tag="blen." title={t("Solutions","Soluții")} description={t("Explore interactive tools, reusable templates and pilot concepts.","Explorează instrumente interactive, șabloane reutilizabile și concepte de pilot.")}/>
+    <Intro tag="blen." title={t("Solutions","Soluții")} description={t("See how a request, a report or a handoff could work, then explore the related tool or service.","Vezi cum pot funcționa o cerere, un raport sau o predare, apoi explorează instrumentul sau serviciul potrivit.")}/>
     <SolutionGrid locale={locale}/>
   </>;
   if(root==="services") {
     if(!slug)return <>
       <Intro tag="blen." title={t("Services","Servicii")} description={t("We help businesses, independent professionals and individuals define what needs to change and build practical solutions.","Ajutăm firmele, profesioniștii independenți și persoanele fizice să stabilească ce trebuie schimbat și să construiască soluții practice.")}/>
       <PillarGrid locale={locale}/>
-      <section className="section blen-section" id="implementation"><div className="section-heading"><h2>{t("What we can build for your team","Ce putem construi pentru echipa ta")}</h2></div><ServiceGrid locale={locale}/></section>
+      <section className="section blen-section" id="implementation"><div className="section-heading"><h2>{t("Tools chosen for the work","Instrumente alese pentru proiect")}</h2></div><ServiceGrid locale={locale}/></section>
       <div className="section compact button-row">{link("contact",t("Let's talk","Hai să discutăm"))}<Link className="button button-secondary" href={href("consulting")}>{t("Explore process consulting","Vezi opțiunile de consultanță")}</Link></div>
     </>;
-    const pillar=pillars.find(item=>item.slug===slug);
-    if(pillar)return <>
-      <Intro tag="blen." title={copy(locale,pillar.title)} description={copy(locale,pillar.intro)}/>
-      <div className="split">
-        <section className="glass form-panel stack"><h2>{t("How we help","Cum te ajutăm")}</h2><p>{copy(locale,pillar.approach)}</p>
-          <ul className="checks">{pillar.capabilities.map(item=><li key={item[0]}><Check size={16} aria-hidden/>{copy(locale,item)}</li>)}</ul>
-        </section>
-        <aside className="glass form-panel stack"><h2>{t("Example project","Exemplu de proiect")}</h2><p>{copy(locale,pillar.example)}</p>
-          {link(slug==="business-consulting"?"contact":"contact?engagement=implementation",slug==="business-consulting"?t("Request a process audit","Solicită un audit de proces"):t("Discuss a project","Discută un proiect"))}
-          {slug==="business-consulting"&&<Link className="text-link" href={href("consulting/business-diagnostic")}>{t("Try the process diagnostic","Încearcă diagnosticul de proces")}</Link>}
-        </aside>
-      </div>
-      {slug!=="business-consulting"&&<section className="section blen-section"><div className="section-heading"><h2>{t("Implementation examples","Exemple de implementare")}</h2></div><ServiceGrid locale={locale}/></section>}
-    </>;
+    const pillarIndex=pillars.findIndex(item=>item.slug===slug);
+    if(pillarIndex!==-1)return <ServiceDetail locale={locale} index={pillarIndex}/>;
     const service=services.find(item=>item.slug===slug);
     if(!service)notFound();
     return <><Intro tag={t("CUSTOM DEVELOPMENT","DEZVOLTARE LA COMANDĂ")} title={copy(locale,service.title)} description={copy(locale,service.description)}>
@@ -125,8 +116,10 @@ export default async function Page({params,searchParams}:PageProps) {
     const user=await account();
     const price=prices(product.id);
     return <><Intro tag={product.category+" / DEMO / v"+product.version} title={copy(locale,product.title)} description={copy(locale,product.description)}/>
-      <div className="split"><section className="glass form-panel stack"><div className="product-image" data-tone="green"><FileSpreadsheet size={52} strokeWidth={1.2}/></div>
+      <div className="split"><section className="glass form-panel stack"><ProductExcerpt locale={locale} template={product.template}/>
       <h2>{t("What’s inside","Ce conține")}</h2><ul className="checks">{[t("Office Script, workflow JSON and installation guide","Script Office, flux JSON și ghid de instalare"),t("Requires Excel with the Automate tab enabled","Necesită Excel cu fila Automatizare activă"),t("Sample data and self-guided setup","Date fictive și instalare ghidată")].map(item=><li key={item}><Check size={16}/>{item}</li>)}</ul>
+      <h3>{t("Try it on a workbook copy","Încearcă pe o copie a registrului")}</h3>
+      <ol className="reading-list"><li>{t("Inspect the template and sample rows in the builder.","Verifică șablonul și datele fictive în editor.")}</li><li>{t("After test confirmation, download the ZIP and follow the installation guide.","După confirmarea de test, descarcă arhiva și urmează ghidul de instalare.")}</li><li>{t("Check Office Scripts availability and test the script on a copy of your workbook.","Verifică disponibilitatea Office Scripts și testează scriptul pe o copie a registrului.")}</li></ol>
       <Link className="button button-secondary" href={href("builder?template="+product.template)}>{t("Preview in builder","Previzualizează în editor")}<ArrowRight size={16}/></Link></section>
       <aside className="glass form-panel stack"><p className="eyebrow">{stripeEnabled()?"STRIPE TEST":t("LOCAL SIMULATION","SIMULARE LOCALĂ")}</p><h2>{t("Get the demo package","Obține pachetul demo")}</h2>
       {price&&<p>{currency(locale,price.EUR,"EUR")} · {currency(locale,price.RON,"RON")}</p>}<p>{t("The local ZIP is available after test confirmation. No commercial support commitment applies.","Arhiva ZIP locală este disponibilă după confirmarea testului. Pachetul nu include suport comercial.")}</p>
@@ -144,7 +137,7 @@ export default async function Page({params,searchParams}:PageProps) {
       <Builder key={key??selection} locale={locale} initialGraph={initialGraph} id={key} loggedIn={Boolean(user)} resume={query.resume==="1"} prices={prices("builder")}/></>;
   }
   if(root==="ops"&&!slug)return <><Intro tag={t("FluxClar Ops by blen. / RETAIL PILOT","FluxClar Ops by blen. / PILOT RETAIL")} title={opsName} description={t("A pilot concept for equipment incidents across three fictional stores. Explore classification, handoffs and escalation with human review.","Concept de pilot pentru incidente de echipament în trei magazine fictive. Explorează clasificarea, atribuirea și escaladarea cu verificare umană.")}/>
-    <div className="split"><WorkflowVisual locale={locale} ops/><div className="glass form-panel stack"><p className="eyebrow">{t("ILLUSTRATIVE PILOT","PILOT ILUSTRATIV")}</p><h2>{t("From report to owner","De la sesizare la responsabil")}</h2><p>{t("A store records an equipment problem. The proposed workflow categorizes the issue, assigns an owner and prompts a human review before escalation.","Un magazin raportează o problemă de echipament. Fluxul propus clasifică incidentul, desemnează un responsabil și solicită verificare umană înainte de escaladare.")}</p><p>{t("Teams notifications, SharePoint records and Microsoft 365 permissions can be scoped for a pilot.","Notificările Teams, evidența în SharePoint și permisiunile Microsoft 365 pot fi definite pentru un pilot.")}</p>{link("custom-automation?pilot=ops",t("Request an Ops pilot","Solicită un pilot Ops"))}</div></div></>;
+    <OpsDesk locale={locale}/><div className="split section compact"><WorkflowVisual locale={locale} ops/><div className="glass form-panel stack"><p className="eyebrow">{t("ILLUSTRATIVE PILOT","PILOT ILUSTRATIV")}</p><h2>{t("From report to owner","De la sesizare la responsabil")}</h2><p>{t("A store records an equipment problem. The proposed workflow categorizes the issue, assigns an owner and prompts a human review before escalation.","Un magazin raportează o problemă de echipament. Fluxul propus clasifică incidentul, desemnează un responsabil și solicită verificare umană înainte de escaladare.")}</p><p>{t("Teams notifications, SharePoint records and Microsoft 365 permissions can be scoped for a pilot.","Notificările Teams, evidența în SharePoint și permisiunile Microsoft 365 pot fi definite pentru un pilot.")}</p>{link("custom-automation?pilot=ops",t("Request an Ops pilot","Solicită un pilot Ops"))}</div></div></>;
   if(root==="contact"&&!slug&&query.pilot!=="ops") {
     const user=await account();
     const requestedService=advisoryServices.find(item=>item===query.service);
@@ -154,7 +147,7 @@ export default async function Page({params,searchParams}:PageProps) {
     return <><Intro tag="blen."
       title={audit?t("Request a process audit","Solicită un audit de proces"):t("Discuss a project","Discută un proiect")}
       description={audit?t("Tell us which process you want to improve. We’ll follow up by email to agree the scope and price before the audit begins.","Spune-ne ce proces vrei să îmbunătățești. Revenim prin e-mail pentru a stabili ce analizăm și cât costă înainte de a începe auditul."):t("Describe the workflow and the outcome you need. We’ll follow up by email to discuss the scope.","Descrie fluxul de lucru și rezultatul dorit. Revenim prin e-mail pentru a discuta ce presupune proiectul.")}/>
-      <div className="split"><ConsultationForm locale={locale} token={randomUUID()} tracking={Boolean(user)} enabled={previewEnabled()} inboxEmail={email} service={audit?"process-audit":requestedService} engagement={audit?"discovery":requestedEngagement}/>
+      <div className="inquiry-layout"><ConsultationForm locale={locale} token={randomUUID()} tracking={Boolean(user)} enabled={previewEnabled()} inboxEmail={email} service={audit?"process-audit":requestedService} engagement={audit?"discovery":requestedEngagement}/>
         <aside className="glass form-panel stack">
           {audit&&<><h2>{t("What happens next","Ce urmează")}</h2>
             <p>{t("The paid audit maps the current workflow and pinpoints bottlenecks. On the discovery call, we review the findings and agree what to standardize first.","Auditul contra cost cartografiază fluxul actual și identifică blocajele. În apelul de după audit, discutăm concluziile și stabilim ce standardizăm mai întâi.")}</p></>}
@@ -171,7 +164,7 @@ export default async function Page({params,searchParams}:PageProps) {
     const ops=query.pilot==="ops";
     const user=await account();
     return <><Intro tag={t("blen. / PROJECT INQUIRIES","blen. / CERERI DE PROIECT")} title={ops?t("Request a FluxClar Ops pilot","Solicită un pilot FluxClar Ops"):t("Tell us what needs to flow.","Ce proces vrei să simplifici?")} description={t("Describe the steps you follow today and what a better outcome would look like.","Descrie pașii pe care îi urmezi acum și rezultatul pe care vrei să îl obții.")}/>
-    <div className="split"><RequestForm locale={locale} token={randomUUID()} ops={ops} contact={contact()} tracking={Boolean(user)}/><aside className="glass form-panel stack"><p className="eyebrow">{t("NEXT STEPS","PAȘII URMĂTORI")}</p><h2>{t("From request to project scope","De la cerere la definirea proiectului")}</h2><p>{t("The preview saves a test record for administrative review. Project delivery begins after a separate scope and quotation.","Previzualizarea salvează o înregistrare de test pentru analiză. Proiectul începe după definirea și ofertarea separată.")}</p><Link href={href("contact")}>{t("Need help defining the process? Request a consultation.","Ai nevoie să definești procesul? Solicită o consultație.")}</Link><a href={`mailto:${contact()}`}>{contact()}</a>{!user&&<Link href={href("login")}>{t("Sign in to track your request","Intră în cont pentru a urmări cererea")}</Link>}</aside></div></>;
+    <div className="inquiry-layout"><RequestForm locale={locale} token={randomUUID()} ops={ops} contact={contact()} tracking={Boolean(user)} enabled={previewEnabled()}/><aside className="glass form-panel stack"><p className="eyebrow">{t("NEXT STEPS","PAȘII URMĂTORI")}</p><h2>{t("From request to project scope","De la cerere la definirea proiectului")}</h2><p>{t("The preview saves a test record for administrative review. Project delivery begins after a separate scope and quotation.","Previzualizarea salvează o înregistrare de test pentru analiză. Proiectul începe după definirea și ofertarea separată.")}</p><Link href={href("contact")}>{t("Need help defining the process? Request a consultation.","Ai nevoie să definești procesul? Solicită o consultație.")}</Link><a href={`mailto:${contact()}`}>{contact()}</a>{!user&&<Link href={href("login")}>{t("Sign in to track your request","Intră în cont pentru a urmări cererea")}</Link>}</aside></div></>;
   }
   if(["login","register","forgot-password"].includes(root)&&!slug) {
     const next=typeof query.next==="string"?query.next:"";
@@ -194,7 +187,7 @@ export default async function Page({params,searchParams}:PageProps) {
   }
   if(!slug&&Object.hasOwn(legal,root)){
     const section=legal[root];
-    return <><Intro tag={t("LEGAL / REVIEW DRAFT","JURIDIC / PROIECT PENTRU REVIZUIRE")} title={copy(locale,section.title)+" | blen."} description={t("Local demonstration. Approval is required before commercial use.","Demonstrație locală. Utilizarea comercială necesită aprobare.")}/><article className="glass form-panel stack"><LockKeyhole size={22}/><p>{copy(locale,section.summary)}</p>
+    return <><Intro tag={t("LEGAL / REVIEW DRAFT","JURIDIC / PROIECT PENTRU REVIZUIRE")} title={copy(locale,section.title)+" | blen."} description={t("Local demonstration. Approval is required before commercial use.","Demonstrație locală. Utilizarea comercială necesită aprobare.")}/><article className="legal-reading form-panel stack"><LockKeyhole size={22} aria-hidden/><p>{copy(locale,section.summary)}</p>
       {root==="privacy"&&<>
         <p>{t("The email draft opens in your email app with your contact details, selected service, engagement and message. Review and send it from that app.","Ciorna se deschide în aplicația ta de e-mail cu datele de contact, serviciul ales, tipul colaborării și mesajul. Verifică și trimite mesajul din acea aplicație.")}</p>
         <p>{t("Saving a test request stores the form and any included assessment in the local database. Administrators can review test requests. Signed-in testers can also see their own requests. Use fictional information for tests.","Salvarea unei cereri de test înregistrează formularul și eventuala evaluare în baza de date locală. Administratorii pot verifica cererile de test, iar utilizatorii autentificați își pot vedea propriile cereri. Folosește informații fictive la testare.")}</p>
@@ -224,7 +217,20 @@ export default async function Page({params,searchParams}:PageProps) {
       [["Can I start with consulting alone?","Pot începe doar cu o etapă de consultanță?"],["Yes. Start with a paid process audit. If the findings call for further standardization, we can quote that work separately.","Da. Poți începe cu un audit de proces contra cost. Dacă analiza arată că e nevoie de standardizare suplimentară, putem oferta acea etapă separat."]],
       [["How do you decide where AI fits?","Cum decideți unde se potrivește AI?"],["We review the process, rules, available data, human oversight and costs, then assess which steps suit conventional automation or AI assistance.","Analizăm procesul, regulile, datele disponibile, verificarea umană și costurile, apoi evaluăm ce pași se potrivesc automatizării clasice sau asistenței AI."]],
     );
-    return <><Intro tag="blen." title={copy(locale,pageNames[root])} description={t("Business process consulting and standardization, followed by automation and AI where they fit.","Consultanță și standardizare de procese de business, urmate de automatizare și AI acolo unde sunt potrivite.")}/>{root==="how-it-works"&&<div className="section compact"><Methodology locale={locale}/></div>}<div className="stack">{content[root].map(([title,body])=><article className="glass form-panel stack" key={title[0]}><Boxes size={20}/><h2>{copy(locale,title)}</h2><p>{copy(locale,body)}</p></article>)}</div><div className="section compact button-row">{link("contact",t("Request a process audit","Solicită un audit de proces"))}<Link className="button button-secondary" href={href("consulting/business-diagnostic")}>{t("Assess your process","Evaluează procesul tău")}</Link></div></>;
+    return <><Intro tag="blen." title={copy(locale,pageNames[root])} description={t("Business process consulting and standardization, followed by automation and AI where they fit.","Consultanță și standardizare de procese de business, urmate de automatizare și AI acolo unde sunt potrivite.")}/>{root==="how-it-works"&&<div className="section compact"><Methodology locale={locale}/></div>}{root==="faq"?<div className="reading-column faq-groups">
+      {([
+        [t("Getting started","Primii pași"),[content.faq[0]]],
+        [t("Process audits","Audituri de proces"),[content.faq[2],content.faq[3]]],
+        [t("Implementation","Implementare"),[content.faq[4]]],
+        [t("Tools and AI","Instrumente și AI"),[content.faq[1]]],
+        [t("Previews","Previzualizări"),[[["Are marketplace prices real?","Prețurile din catalog sunt reale?"],["Catalog prices and checkout are for testing. The builder previews fixed sample data and generates an Office Script you can test on a workbook copy.","Prețurile și plățile din catalog sunt de test. Editorul folosește date fictive și generează un script Office pe care îl poți testa pe o copie a registrului."]]]],
+      ] satisfies [string,[Copy,Copy][]][]).map(([heading,questions])=><section className="faq-list" key={heading}>
+        <h2>{heading}</h2>{questions.map(([title,body])=><details key={title[0]}><summary>{copy(locale,title)}</summary><p>{copy(locale,body)}</p></details>)}
+      </section>)}
+    </div>:
+    <div className="reading-column editorial-prose">{content[root].map(([title,body])=><article key={title[0]}><h2>{copy(locale,title)}</h2><p>{copy(locale,body)}</p></article>)}
+      {root==="about"&&<div className="section compact"><ServiceArtifact index={0} locale={locale}/></div>}
+    </div>}<div className="section compact button-row">{link("contact",t("Request a process audit","Solicită un audit de proces"))}<Link className="button button-secondary" href={href("consulting/business-diagnostic")}>{t("Assess your process","Evaluează procesul tău")}</Link></div></>;
   }
   notFound();
 }

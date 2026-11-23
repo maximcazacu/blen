@@ -1,6 +1,7 @@
 "use client";
 import { useActionState, useState } from "react";
 import Link from "next/link";
+import { DraftText } from "./draft-text";
 import { ArrowRight, Mail } from "lucide-react";
 import { costKeys } from "@/domain/advisory";
 import { costLabels } from "@/domain/advisory-copy";
@@ -51,28 +52,41 @@ export function CheckoutForm({locale,product,prices,workflow,enabled,redirectTo}
     <Status locale={locale} state={state}/>
   </form>;
 }
-export function RequestForm({locale,token,contact,ops,tracking}:{locale:Locale;token:string;contact:string;ops:boolean;tracking:boolean}) {
+export function RequestForm({locale,token,contact,ops,tracking,enabled=true}:{locale:Locale;token:string;contact:string;ops:boolean;tracking:boolean;enabled?:boolean}) {
   const [state,action,pending]=useActionState(submitRequest,initial);
-  const [customer,setCustomer]=useState("individual");
-  const [mailBody,setMailBody]=useState("");
   const t=(en:string,ro:string)=>copy(locale,[en,ro]);
-  const draft=`mailto:${contact}?subject=${encodeURIComponent(ops?t("FluxClar Ops by blen. — Pilot","FluxClar Ops by blen. — Pilot"):t("blen. — Project inquiry","blen. — Cerere de proiect"))}&body=${encodeURIComponent(mailBody)}`;
-  if(state.ok)return <div className="glass form-panel" role="status"><p className="eyebrow">{t("RECEIVED","PRIMITĂ")}</p><h2>{t("Saved to the local inbox.","Cererea a fost salvată local.")}</h2><p>{t("Reference","Referință")} <code>{state.id}</code></p><p>{t("Email delivery is disabled. You can send the draft from your email app.","Trimiterea automată este dezactivată. Poți trimite ciorna din aplicația ta de e-mail.")}</p><div className="button-row"><a className="button button-secondary" href={draft}><Mail size={16}/>{t("Open email draft","Deschide ciorna")}</a>{tracking&&<Link href={`/${locale}/dashboard/requests`} className="button button-primary">{t("Track request","Urmărește cererea")}</Link>}</div></div>;
-  return <form className="glass form-panel stack" action={action} onChange={event=>{
-    const data=new FormData(event.currentTarget);
-    setMailBody(["name","email","company","service","workflow","outcome","budget","timeline","details"].map(name=>String(data.get(name)??"")).filter(Boolean).join("\n\n"));
-  }}>
+  const [fields,setFields]=useState({
+    customer:"individual",name:"",email:"",company:"",service:ops?"workflows":"copilot",budget:"undecided",
+    workflow:ops?t("Retail pilot for equipment incident routing.","Pilot retail pentru distribuirea incidentelor de echipament."):"",
+    outcome:"",timeline:"",details:"",
+  });
+  const edit=(event:React.ChangeEvent<HTMLInputElement|HTMLSelectElement|HTMLTextAreaElement>)=>{
+    const {name,value}=event.currentTarget;
+    setFields(previous=>({...previous,[name]:value}));
+  };
+  const subject=ops?t("FluxClar Ops by blen. — Pilot","FluxClar Ops by blen. — Pilot"):t("blen. — Project inquiry","blen. — Cerere de proiect");
+  const body=[
+    [t("Name","Nume"),fields.name],[t("Reply email","E-mail de răspuns"),fields.email],
+    [t("Company","Companie"),fields.company],[t("Current workflow","Fluxul actual"),fields.workflow],
+    [t("Desired outcome","Rezultat dorit"),fields.outcome],[t("Service","Serviciu"),fields.service],
+    [t("Estimated budget","Buget estimat"),fields.budget],[t("Timeline","Calendar"),fields.timeline],[t("Details","Detalii"),fields.details],
+  ].filter(([,value])=>value.trim()).map(([label,value])=>label+": "+value).join("\\r\\n");
+  const draft="mailto:"+contact+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);
+  if(state.ok)return <div className="glass form-panel stack" role="status"><h2>{t("Saved to the local inbox.","Cererea a fost salvată local.")}</h2><p>{t("Test request reference","Referința cererii de test")} <code>{state.id}</code></p><p>{t("You can send the draft from your email app.","Poți trimite ciorna din aplicația ta de e-mail.")}</p><div className="button-row"><a className="button button-secondary" href={draft}><Mail size={16}/>{t("Open email draft","Deschide ciorna de e-mail")}</a>{tracking&&<Link href={"/"+locale+"/dashboard/requests"} className="button button-primary">{t("Track request","Urmărește cererea")}</Link>}</div></div>;
+  return <form className="glass form-panel stack" action={action} onSubmit={enabled?undefined:event=>{event.preventDefault();window.location.href=draft;}}>
     <input type="hidden" name="locale" value={locale}/><input type="hidden" name="token" value={token}/><input type="hidden" name="source" value={ops?"ops":"web"}/>
     <label hidden aria-hidden>Website<input name="website" tabIndex={-1} autoComplete="off"/></label>
-    <div className="form-grid"><label>{t("Contact name (optional)","Nume de contact (opțional)")}<input name="name" maxLength={100}/></label><label>{t("Test reply email","E-mail de răspuns pentru test")}<input name="email" type="email" placeholder="test@example.invalid" maxLength={160} required/></label></div>
-    <div className="form-grid"><label>{t("Customer type","Tip de client")}<select name="customer" value={customer} onChange={event=>setCustomer(event.target.value)}><option value="individual">{t("Individual","Persoană fizică")}</option><option value="business">{t("Business","Companie")}</option></select></label><label>{t("Company","Companie")}<input name="company" required={customer==="business"} maxLength={120}/></label></div>
-    <div className="form-grid"><label>{t("Service","Serviciu")}<select name="service" defaultValue={ops?"workflows":"copilot"}><option value="copilot">Copilot Studio</option><option value="excel">Excel / Office Scripts</option><option value="workflows">Power Automate / FluxClar Ops</option><option value="n8n">n8n</option><option value="other">{t("Other","Alt serviciu")}</option></select></label><label>{t("Estimated budget","Buget estimat")}<select name="budget"><option value="undecided">{t("Undecided","Nehotărât")}</option><option value="under-500">&lt; €500</option><option value="500-2000">€500–€2,000</option><option value="2000-plus">€2,000+</option></select></label></div>
-    <label>{t("Current workflow","Fluxul actual")}<textarea name="workflow" required minLength={15} maxLength={2200} rows={3} defaultValue={ops?t("Retail pilot for equipment incident routing.","Pilot retail pentru distribuirea incidentelor de echipament."):""}/></label>
-    <label>{t("Desired outcome","Rezultat dorit")}<textarea name="outcome" required minLength={5} maxLength={1400} rows={2}/></label>
-    <label>{t("Timeline (optional)","Calendar (opțional)")}<input name="timeline" maxLength={120}/></label>
-    <label>{t("Additional details (optional)","Detalii suplimentare (opțional)")}<textarea name="details" maxLength={1000} rows={2}/></label>
-    <p className="muted">{t("Use fictional data only. Leave out passwords, confidential information and access tokens.","Folosește doar date fictive. Omite parolele, informațiile confidențiale și tokenurile de acces.")} <Link href={`/${locale}/privacy`}>{t("Privacy draft","Proiect de confidențialitate")}</Link></p>
-    <div className="button-row"><button className="button button-primary" disabled={pending}>{pending?t("Saving…","Se salvează…"):t("Save test request","Salvează cererea de test")}<ArrowRight size={16}/></button><a className="button button-secondary" href={draft}><Mail size={16}/>{t("Open email draft","Deschide ciorna")}</a></div>
+    <h2>{t("Tell us about the work","Spune-ne despre ce activitate este vorba")}</h2>
+    <div className="form-grid"><label>{t("Contact name (optional)","Nume de contact (opțional)")}<input name="name" value={fields.name} onChange={edit} autoComplete="name" maxLength={100}/></label><label>{enabled?t("Test reply email","E-mail de răspuns pentru test"):t("Reply email","E-mail de răspuns")}<input name="email" value={fields.email} onChange={edit} type="email" autoComplete="email" maxLength={160} required/></label></div>
+    <div className="form-grid"><label>{t("Customer type","Tip de client")}<select name="customer" value={fields.customer} onChange={edit}><option value="individual">{t("Individual","Persoană fizică")}</option><option value="business">{t("Business","Companie")}</option></select></label><label>{t("Company","Companie")}{fields.customer==="individual"?" "+t("(optional)","(opțional)"):""}<input name="company" value={fields.company} onChange={edit} autoComplete="organization" required={fields.customer==="business"} maxLength={120}/></label></div>
+    <div className="form-grid"><label>{t("Service","Serviciu")}<select name="service" value={fields.service} onChange={edit}><option value="copilot">Copilot Studio</option><option value="excel">Excel / Office Scripts</option><option value="workflows">Power Automate / FluxClar Ops</option><option value="n8n">n8n</option><option value="other">{t("Other","Alt serviciu")}</option></select></label><label>{t("Estimated budget","Buget estimat")}<select name="budget" value={fields.budget} onChange={edit}><option value="undecided">{t("Undecided","Nehotărât")}</option><option value="under-500">&lt; €500</option><option value="500-2000">€500–€2,000</option><option value="2000-plus">€2,000+</option></select></label></div>
+    <label>{t("Current workflow","Fluxul actual")}<textarea name="workflow" value={fields.workflow} onChange={edit} required minLength={15} maxLength={2200} rows={3}/></label>
+    <label>{t("Desired outcome","Rezultat dorit")}<textarea name="outcome" value={fields.outcome} onChange={edit} required minLength={5} maxLength={1400} rows={2}/></label>
+    <label>{t("Timeline (optional)","Calendar (opțional)")}<input name="timeline" value={fields.timeline} onChange={edit} maxLength={120}/></label>
+    <label>{t("Additional details (optional)","Detalii suplimentare (opțional)")}<textarea name="details" value={fields.details} onChange={edit} maxLength={1000} rows={2}/></label>
+    <p className="muted">{t("Review and send the draft from your email app. Use fictional data for the local test.","Verifică și trimite ciorna din aplicația ta de e-mail. Pentru testul local, folosește date fictive.")} <Link href={"/"+locale+"/privacy"}>{t("Privacy information","Informații privind confidențialitatea")}</Link></p>
+    <div className="button-row"><a className="button button-primary" href={draft} onClick={event=>{if(!event.currentTarget.closest("form")?.reportValidity())event.preventDefault();}}><Mail size={16}/>{t("Open email draft","Deschide ciorna de e-mail")}</a>{enabled&&<button className="button button-secondary" disabled={pending}>{pending?t("Saving…","Se salvează…"):t("Save test request","Salvează cererea de test")}</button>}</div>
+    <DraftText locale={locale} to={contact} subject={subject} body={body}/>
     <Status locale={locale} state={state}/>
   </form>;
 }

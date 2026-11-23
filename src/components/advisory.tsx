@@ -4,7 +4,7 @@ import { copy,type Copy,type Locale } from "@/domain/catalog";
 import { advisoryServices,advisoryEngagements } from "@/domain/advisory";
 import { engagementCopy,serviceCopy } from "@/domain/advisory-copy";
 import { AdvisoryPanels,ProcessModel } from "./advisory-interactions";
-import { Intro } from "./marketing";
+import { Intro, InquiryClose } from "./marketing";
 import { ConsultingGrid } from "./consulting-grid";
 
 export const advisoryTitle:Copy=["Business Consulting","Consultanță de business"];
@@ -24,7 +24,7 @@ export function AdvisoryLanding({locale}:{locale:Locale}) {
   const base=`/${locale}/consulting`;
   const consultation=`/${locale}/contact?advisory=1`;
   return <>
-    <section className="hero advisory-hero">
+    <section className="service-detail-intro advisory-hero">
       <div className="hero-content stack"><p className="eyebrow hero-kicker"><span/>blen.</p>
         <h1>{t("Understand the process.","Înțelege procesul.")}<br/><em>{t("Then improve it.","Apoi îmbunătățește-l.")}</em></h1>
         <p className="lede">{t("Start with a paid audit of one business process. We map how work happens today, then review the findings and agree which improvements to prioritize on a discovery call.","Începe cu un audit contra cost al unui proces de business. Cartografiem modul de lucru actual, apoi discutăm concluziile și stabilim într-un apel ce îmbunătățiri au prioritate.")}</p>
@@ -43,6 +43,7 @@ export function AdvisoryLanding({locale}:{locale:Locale}) {
     <section className="section"><div className="section-heading"><h2>{t("Ways to work together","Forme de colaborare")}</h2><p>{t("Each quote separates consulting, implementation, third-party licenses, hosting and optional maintenance.","Fiecare ofertă separă consultanța, implementarea, licențele terțe, găzduirea și mentenanța opțională.")}</p></div>
       <div className="pillar-grid">{advisoryEngagements.map(engagement=><article key={engagement} className="glass form-panel stack"><h3>{copy(locale,engagementCopy[engagement].title)}</h3><p>{copy(locale,engagementCopy[engagement].body)}</p><Link className="button button-secondary" href={consultation+"&engagement="+engagement}>{t("Request a quote","Solicită o ofertă")}<ArrowUpRight size={16}/></Link></article>)}</div>
     </section>
+    <InquiryClose locale={locale}/>
   </>;
 }
 export function AdvisoryService({locale,slug}:{locale:Locale;slug:typeof advisoryServices[number]}) {
@@ -54,7 +55,7 @@ export function AdvisoryService({locale,slug}:{locale:Locale;slug:typeof advisor
     [t("Tools we may consider","Instrumente pe care le putem evalua"),service.tools],[t("Illustrative example","Exemplu ilustrativ"),service.example],
   ] as const;
   return <><Intro tag="blen." title={copy(locale,service.title)} description={copy(locale,service.summary)}/>
-    <div className="advisory-facts">{details.map(([heading,body])=><section key={heading} className="glass form-panel stack"><h2>{heading}</h2><p>{copy(locale,body)}</p></section>)}</div>
+    <div className="reading-column editorial-prose">{details.map(([heading,body])=><section key={heading} className="editorial-detail"><h2>{heading}</h2><p>{copy(locale,body)}</p></section>)}</div>
     <div className="section compact button-row"><Link className="button button-primary" href={`/${locale}/contact?advisory=1&service=${slug}`}>{slug==="process-audit"?t("Request a process audit","Solicită un audit de proces"):t("Discuss this service","Discută despre acest serviciu")}<ArrowRight size={17}/></Link><Link className="button button-secondary" href={`/${locale}/consulting/business-diagnostic`}>{t("Start the diagnostic","Începe diagnosticul")}</Link></div>
   </>;
 }

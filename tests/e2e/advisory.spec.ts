@@ -70,7 +70,10 @@ test("diagnostic sends only on request, preserves ownership, and supports the ad
   await page.getByLabel("Who approves decisions?").fill("Finance manager");
   await next.click();
   await next.click();
-  await expect(page.getByRole("alert").filter({hasText:"Select the tools involved"})).toBeVisible();
+  const validation=page.getByRole("alert").filter({hasText:"Select the tools involved"});
+  await expect(validation).toBeFocused();
+  await validation.getByRole("link",{name:"Select the tools involved"}).click();
+  await expect(page.getByRole("checkbox",{name:"Microsoft Excel",exact:true})).toBeFocused();
   await page.getByRole("checkbox",{name:"Microsoft Excel",exact:true}).check();
   await page.getByRole("checkbox",{name:"ERP",exact:true}).check();
   await next.click();
@@ -96,8 +99,8 @@ test("diagnostic sends only on request, preserves ownership, and supports the ad
     await page.getByLabel("Contact name").fill("Synthetic Contact");
     await page.getByLabel("Email",{exact:true}).fill("diagnostic-en@example.invalid");
     await page.getByLabel("Company (optional)",{exact:true}).fill("QA Advisory Distribution");
-    await page.getByRole("button",{name:"Send my assessment",exact:true}).click();
-    await expect(page.getByRole("heading",{name:"Assessment sent"})).toBeVisible();
+    await page.getByRole("button",{name:"Save test assessment locally",exact:true}).click();
+    await expect(page.getByRole("heading",{name:"Test assessment saved locally"})).toBeVisible();
     await page.getByRole("link",{name:"Track your consultation"}).click();
     const own=page.locator("article").filter({hasText:"QA Advisory Distribution"});
     await own.getByText("Submitted assessment",{exact:true}).click();

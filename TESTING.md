@@ -1,5 +1,15 @@
 # blen. verification
 
+## Liquid Glass redesign, 23 November 2026
+
+TypeScript, 11 unit tests, the Webpack production build and 13 Playwright tests in Chrome passed. The browser tests cover bilingual navigation, draft creation, the consulting and administrator workflows, order simulation and download ownership, editor drag-and-drop and keyboard use, and the request illustration's manual playback and visual fallbacks.
+
+A browser route audit checked 84 English and Romanian routes and 80 combinations of page, language and viewport at 320, 390, 768, 1024 and 1440 pixels. The key desktop and mobile layouts were inspected in Chrome. The additional checks exercised keyboard graph selection, the mobile diagnostic and the FAQ groups. Testing used fictional preview data.
+
+Physical devices, external email integrations and a full screen-reader audit remain outside these checks.
+
+## Earlier rebrand verification
+
 Windows, Node.js 24.14.1 and Next.js 16.4.6. Chrome used a separate local test server with synthetic SQLite records.
 
 | Check | Result |
