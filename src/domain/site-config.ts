@@ -22,5 +22,5 @@ export function indexingEnabled() {
 export const publicPaths: readonly string[] = [
   "", "/services", "/services/business-consulting", "/services/intelligent-automation", "/services/software-integrations",
   "/services/copilot-studio", "/services/excel-automation", "/services/power-automate", "/services/n8n",
-  "/solutions", "/consulting", "/how-it-works", "/about", "/contact", "/faq",
+  "/solutions", "/consulting", "/consulting/business-diagnostic", "/how-it-works", "/about", "/contact", "/faq",
 ];

@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import { origin } from "@/server/config";
+import { origin, previewEnabled } from "@/server/config";
 import { supabase } from "@/server/auth";
 export async function GET(request:Request,{params}:{params:Promise<{locale:string}>}) {
+  if(!previewEnabled()) return new Response(null,{status:404});
   const lang=(await params).locale==="ro"?"ro":"en";
   const query=new URL(request.url).searchParams;
   const code=query.get("code");

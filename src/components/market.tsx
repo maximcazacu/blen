@@ -12,6 +12,7 @@ export function Market({locale,products}:{locale:Locale;products:Listed[]}) {
   const [category,setCategory]=useState("");
   const [sort,setSort]=useState("");
   const [code,setCode]=useState<"EUR"|"RON">(locale==="ro"?"RON":"EUR");
+  const showTestPrices=products.some(product=>Boolean(product.displayPrice));
   const hasFilters=Boolean(query||category||sort);
   function resetFilters(){setQuery("");setCategory("");setSort("");}
   const categoryLabel=(value:string)=>value==="Reporting"?t("Reporting","Raportare"):value==="Custom"?t("Custom","La comandă"):value;
@@ -20,10 +21,10 @@ export function Market({locale,products}:{locale:Locale;products:Listed[]}) {
   if(sort==="title")items.sort((a,b)=>copy(locale,a.title).localeCompare(copy(locale,b.title),locale));
   return <>
     <button type="button" className="button button-secondary market-filter-toggle" aria-expanded={filtersOpen} aria-controls="market-filters" onClick={()=>setFiltersOpen(!filtersOpen)}><SlidersHorizontal size={16} aria-hidden/>{t("Catalog filters","Filtre pentru catalog")}</button>
-    <div className="filters glass" id="market-filters" data-open={filtersOpen}><label className="search"><Search size={17}/><input value={query} onChange={event=>setQuery(event.target.value)} aria-label={t("Search products","Caută produse")} placeholder={t("Search automations…","Caută automatizări…")}/></label>
+    <div className="filters glass" id="market-filters" data-open={filtersOpen} data-test-prices={showTestPrices}><label className="search"><Search size={17}/><input value={query} onChange={event=>setQuery(event.target.value)} aria-label={t("Search products","Caută produse")} placeholder={t("Search automations…","Caută automatizări…")}/></label>
       <label><span className="sr-only">{t("Category","Categorie")}</span><select value={category} onChange={event=>setCategory(event.target.value)}><option value="">{t("All categories","Toate categoriile")}</option>{[...new Set(products.map(product=>product.category))].map(value=><option key={value} value={value}>{categoryLabel(value)}</option>)}</select></label>
-      <label><span className="sr-only">{t("Sort","Sortare")}</span><select value={sort} onChange={event=>setSort(event.target.value)}><option value="">{t("Featured","Recomandate")}</option><option value="price">{t("Lowest test price","Cel mai mic preț de test")}</option><option value="title">{t("Name","Nume")}</option></select></label>
-      <label><span className="sr-only">{t("Currency","Monedă")}</span><select value={code} onChange={event=>setCode(event.target.value==="EUR"?"EUR":"RON")}><option>EUR</option><option>RON</option></select></label>
+      <label><span className="sr-only">{t("Sort","Sortare")}</span><select value={sort} onChange={event=>setSort(event.target.value)}><option value="">{t("Featured","Recomandate")}</option>{showTestPrices&&<option value="price">{t("Lowest test price","Cel mai mic preț de test")}</option>}<option value="title">{t("Name","Nume")}</option></select></label>
+      {showTestPrices&&<label><span className="sr-only">{t("Currency","Monedă")}</span><select value={code} onChange={event=>setCode(event.target.value==="EUR"?"EUR":"RON")}><option>EUR</option><option>RON</option></select></label>}
     </div>
     {hasFilters&&<div className="active-filters">
       {query.trim()&&<span className="preview-badge">{t("Search","Căutare")}: {query.trim()}</span>}

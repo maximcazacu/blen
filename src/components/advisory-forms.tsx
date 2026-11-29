@@ -12,7 +12,7 @@ import { DraftText } from "./draft-text";
 
 type InquiryProps = {locale:Locale;token:string;tracking:boolean;enabled:boolean;inboxEmail:string};
 
-export function ConsultationForm({locale,token,tracking,enabled,inboxEmail,answers,service,engagement,onSaved}:{answers?:Diagnostic;service?:string;engagement?:string;onSaved?:()=>void}&InquiryProps) {
+export function ConsultationForm({locale,token,tracking,enabled,inboxEmail,answers,service,engagement,opsPilot,onSaved}:{answers?:Diagnostic;service?:string;engagement?:string;opsPilot?:boolean;onSaved?:()=>void}&InquiryProps) {
   const t=(en:string,ro:string)=>copy(locale,[en,ro]);
   const [state,action,pending]=useActionState(submitConsultation,{ok:false,code:"",id:undefined as string|undefined});
   const [fields,setFields]=useState({name:"",email:"",company:"",service:service??"",engagement:engagement??"",message:""});
@@ -24,7 +24,7 @@ export function ConsultationForm({locale,token,tracking,enabled,inboxEmail,answe
   }
   const selectedService=advisoryServices.find(key=>key===fields.service);
   const selectedEngagement=advisoryEngagements.find(key=>key===fields.engagement);
-  const subject=selectedService==="process-audit"?t("blen. process audit request","Cerere de audit de proces blen."):t("blen. project inquiry","Cerere de proiect blen.");
+  const subject=opsPilot?t("FluxClar Ops pilot inquiry","Cerere pentru un pilot FluxClar Ops"):selectedService==="process-audit"?t("blen. process audit request","Cerere de audit de proces blen."):t("blen. project inquiry","Cerere de proiect blen.");
   const body=[
     `${t("Contact name","Nume de contact")}: ${fields.name.trim()}`,
     `${t("Email","E-mail")}: ${fields.email.trim()}`,
@@ -39,11 +39,13 @@ export function ConsultationForm({locale,token,tracking,enabled,inboxEmail,answe
     <p>{t("Saved in the local workspace. Reference","Salvată în spațiul local. Referință")}: <code className="advisory-reference">{state.id}</code></p>
     {tracking&&<Link className="button button-secondary" href={`/${locale}/dashboard/consulting`}>{t("Track your consultation","Urmărește consultația")}</Link>}
   </div>;
-  return <form ref={form} action={action} onSubmit={enabled?undefined:event=>{event.preventDefault();window.location.href=draft;}} className="glass form-panel stack">
-    <input type="hidden" name="locale" value={locale}/><input type="hidden" name="token" value={token}/>
-    <input type="hidden" name="answers" value={answers?JSON.stringify(answers):""}/>
-    <label hidden>Website<input name="website" tabIndex={-1} autoComplete="off"/></label>
-    <h2>{answers?t("Contact us about your assessment","Discută cu noi despre evaluare"):audit?t("Tell us about your process","Spune-ne despre procesul tău"):t("Request a process consultation","Solicită o consultație de proces")}</h2>
+  return <form ref={form} action={enabled?action:undefined} method={enabled?undefined:"dialog"} onSubmit={enabled?undefined:event=>{event.preventDefault();window.location.href=draft;}} className="glass form-panel stack">
+    {enabled&&<>
+      <input type="hidden" name="locale" value={locale}/><input type="hidden" name="token" value={token}/>
+      <input type="hidden" name="answers" value={answers?JSON.stringify(answers):""}/>
+      <label hidden>Website<input name="website" tabIndex={-1} autoComplete="off"/></label>
+    </>}
+    <h2>{answers?t("Contact us about your assessment","Discută cu noi despre evaluare"):opsPilot?t("Describe the pilot you need","Descrie pilotul de care ai nevoie"):audit?t("Tell us about your process","Spune-ne despre procesul tău"):t("Request a process consultation","Solicită o consultație de proces")}</h2>
     <p>{t("The email draft includes your contact details, selected service, engagement and message. Review it in your email app and select Send.","Ciorna include datele de contact, serviciul ales, tipul colaborării și mesajul. Verific-o în aplicația de e-mail și apasă Trimite.")}{" "}{answers&&t("Assessment answers are not included. Add any details you want to share to the draft.","Răspunsurile evaluării nu sunt incluse. Adaugă în ciornă detaliile pe care vrei să le comunici.")}</p>
     <div className="form-grid"><label>{t("Contact name","Nume de contact")}<input name="name" value={fields.name} onChange={edit} maxLength={100} required autoComplete="name"/></label>
     <label>{t("Email","E-mail")}<input name="email" value={fields.email} onChange={edit} type="email" maxLength={160} required autoComplete="email"/></label></div>
@@ -51,6 +53,7 @@ export function ConsultationForm({locale,token,tracking,enabled,inboxEmail,answe
     <label>{t("Consulting service","Serviciu de consultanță")}<select name="service" value={fields.service} onChange={edit}><option value="">{t("Help me choose","Ajută-mă să aleg")}</option>{advisoryServices.map(slug=><option key={slug} value={slug}>{copy(locale,serviceCopy[slug].title)}</option>)}</select></label>
     <label>{t("Type of engagement","Tipul colaborării")}<select name="engagement" value={fields.engagement} onChange={edit}><option value="">{t("To be discussed","De discutat")}</option>{advisoryEngagements.map(key=><option key={key} value={key}>{copy(locale,engagementCopy[key].title)}</option>)}</select></label>
     <label>{answers?t("Anything else? (optional)","Alte detalii (opțional)"):audit?t("What process would you like to audit?","Ce proces vrei să analizăm?"):t("What would you like to discuss?","Ce ai vrea să discutăm?")}<textarea name="message" value={fields.message} onChange={edit} rows={4} maxLength={1200} minLength={answers?undefined:10} required={!answers}/></label>
+    <p>{t("Use anonymized examples. Keep passwords, access tokens, confidential files and sensitive personal information out of the message.","Folosește exemple anonimizate. Evită parolele, tokenurile de acces, fișierele confidențiale și datele personale sensibile în mesaj.")}</p>
     {enabled&&<p>{t("To test the form, use fictional data and save a test request in the local workspace.","Pentru a testa formularul, folosește date fictive și salvează o cerere de test în spațiul local.")}{" "}{answers&&t("The local test also saves all five steps of answers and the preliminary result.","Testul local salvează și răspunsurile din cei cinci pași, împreună cu evaluarea preliminară.")}</p>}
     <p><Link href={`/${locale}/privacy`}>{t("Privacy information","Informații privind confidențialitatea")}</Link></p>
     {state.code&&<p className="notice error" role="alert">{state.code==="rate"?t("Please wait before trying again.","Așteaptă înainte să încerci din nou."):state.code==="requestConflict"?t("This test request was already saved. Reload the page to start another one.","Cererea de test a fost deja salvată. Reîncarcă pagina pentru a începe alta."):t("The request could not be saved. Review the fields and try again.","Cererea nu a putut fi salvată. Verifică datele și încearcă din nou.")}</p>}
@@ -108,12 +111,21 @@ export function BusinessDiagnostic({locale,token,tracking,enabled,inboxEmail}:In
     setErrors([]);
     requestAnimationFrame(()=>heading.current?.focus());
   }
+  function reset(){
+    form.current?.reset();
+    setStep(0);
+    setDraft({});
+    setAnswers(undefined);
+    setErrors([]);
+    setUnsaved(false);
+    requestAnimationFrame(()=>heading.current?.focus());
+  }
 
   if(answers){
     const result=assess(answers);
     return <div className="inquiry-layout diagnostic-layout">
       <section className="glass form-panel stack"><h2 tabIndex={-1} ref={heading}>{t("Your assessment","Evaluarea ta")}</h2><AssessmentSummary locale={locale} answers={answers} result={result}/>
-        <div className="button-row"><button type="button" className="button button-secondary" onClick={()=>{setAnswers(undefined);move(4);setUnsaved(true);}}>{t("Edit my answers","Editează răspunsurile")}</button><Link href={"/"+locale+"/consulting/"+result.recommended}>{t("Explore the recommended service","Vezi serviciul recomandat")}</Link></div>
+        <div className="button-row"><button type="button" className="button button-secondary" onClick={()=>{setAnswers(undefined);move(4);setUnsaved(true);}}>{t("Edit my answers","Editează răspunsurile")}</button><button type="button" className="text-link" onClick={reset}>{t("Clear answers","Șterge răspunsurile")}</button><Link href={"/"+locale+"/consulting/"+result.recommended}>{t("Explore the recommended service","Vezi serviciul recomandat")}</Link></div>
       </section>
       <ConsultationForm locale={locale} token={token} tracking={tracking} enabled={enabled} inboxEmail={inboxEmail} answers={answers} service={result.recommended} onSaved={()=>setUnsaved(false)}/>
     </div>;
@@ -130,7 +142,8 @@ export function BusinessDiagnostic({locale,token,tracking,enabled,inboxEmail}:In
       <p className="step-count">{t("Step","Pasul")} {step+1} {t("of","din")} {diagnosticGroups.length}</p>
       <progress aria-label={t("Current diagnostic step","Pasul curent al diagnosticului")} value={step+1} max={diagnosticGroups.length}/>
       <h2 tabIndex={-1} ref={heading}>{copy(locale,group.title)}</h2>
-      <form key={step} ref={form} className="stack" noValidate onChange={()=>setUnsaved(true)} onSubmit={event=>{
+      <noscript><p>{t("Enable JavaScript to calculate the assessment in this browser.","Activează JavaScript pentru a calcula evaluarea în acest browser.")}</p></noscript>
+      <form key={step} ref={form} method="dialog" className="stack" noValidate onChange={()=>setUnsaved(true)} onSubmit={event=>{
         event.preventDefault();
         const next=readStage();
         setDraft(next);
@@ -169,7 +182,8 @@ export function BusinessDiagnostic({locale,token,tracking,enabled,inboxEmail}:In
           {inline}</label>;
         })}
         <div className="button-row">{step>0&&<button type="button" className="button button-secondary" onClick={()=>move(step-1)}>{t("Back","Înapoi")}</button>}
-          <button className="button button-primary">{step===diagnosticGroups.length-1?t("View my assessment","Vezi evaluarea"):t("Continue","Continuă")}<ArrowRight size={17} aria-hidden/></button></div>
+          <button className="button button-primary">{step===diagnosticGroups.length-1?t("View my assessment","Vezi evaluarea"):t("Continue","Continuă")}<ArrowRight size={17} aria-hidden/></button>
+          {unsaved&&<button type="button" className="text-link" onClick={reset}>{t("Clear answers","Șterge răspunsurile")}</button>}</div>
       </form>
     </div>
   </div>;

@@ -49,7 +49,7 @@ function chainSteps(graph:Workflow) {
   return {ordered,other:graph.nodes.filter(node=>!seen.has(node.id))};
 }
 
-export function Builder({locale,initialGraph,id,loggedIn,resume,prices}:{locale:Locale;initialGraph:Workflow;id?:string;loggedIn:boolean;resume:boolean;prices?:{EUR:number;RON:number}}) {
+export function Builder({locale,initialGraph,id,loggedIn,resume,localPreview,prices}:{locale:Locale;initialGraph:Workflow;id?:string;loggedIn:boolean;resume:boolean;localPreview:boolean;prices?:{EUR:number;RON:number}}) {
   const t=(en:string,ro:string)=>copy(locale,[en,ro]);
   const [history,setHistory]=useState<History>({past:[],current:initialGraph,future:[]});
   const graph=history.current;
@@ -115,6 +115,21 @@ export function Builder({locale,initialGraph,id,loggedIn,resume,prices}:{locale:
   const dirty=JSON.stringify(graph)!==saved;
   const signIn=`/${locale}/login?next=${encodeURIComponent(`/${locale}/builder?resume=1`)}`;
   function carryDraft() {try{sessionStorage.setItem(draftKey,JSON.stringify(graph));}catch{/* Storage may be disabled. */}}
+  function resetTemplate() {
+    setHistory({past:[],current:initialGraph,future:[]});
+    setSelected(initialGraph.nodes[0]?.id);
+    setConnectTo("");
+    setConnectionMessage("");
+    setDragging(null);
+  }
+  function downloadExample(filename:string, content:string, type:string) {
+    const url=URL.createObjectURL(new Blob([content],{type}));
+    const link=document.createElement("a");
+    link.href=url;
+    link.download=filename;
+    link.click();
+    window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
   function commit(next:Workflow) {
     setDragging(null);setConnectionMessage("");
     setHistory(({past,current})=>({past:[...past.slice(-39),current],current:next,future:[]}));
@@ -187,12 +202,15 @@ export function Builder({locale,initialGraph,id,loggedIn,resume,prices}:{locale:
         <button className="icon-button" title={t("Redo","Refă")} aria-label={t("Redo","Refă")} disabled={!history.future.length} onClick={redo}><Redo2 size={17}/></button>
         <button className="button button-quiet" onClick={()=>switchView("preview")}><CheckCircle2 size={16}/>{t("Validate","Validează")}</button>
         <button className="button button-quiet desktop-preview" onClick={()=>switchView("preview")}><Play size={16}/>{t("Preview","Previzualizează")}</button>
-        {loggedIn?<button className="button button-quiet" disabled={!valid || !dirty || isSaving} onClick={save}><Save size={16}/>{t("Save","Salvează")}</button>:
-          <Link className="button button-quiet" onClick={carryDraft} href={signIn}><Save size={16}/>{t("Sign in to save","Intră în cont pentru salvare")}</Link>}
+        {localPreview&&(loggedIn?<button className="button button-quiet" disabled={!valid || !dirty || isSaving} onClick={save}><Save size={16}/>{t("Save","Salvează")}</button>:
+          <Link className="button button-quiet" onClick={carryDraft} href={signIn}><Save size={16}/>{t("Sign in to save","Intră în cont pentru salvare")}</Link>)}
         <button className="button button-primary" disabled={!valid} onClick={()=>{setView("preview");setShow("export");requestAnimationFrame(()=>document.getElementById(baseId+"-preview")?.scrollIntoView({block:"nearest"}));}}><Download size={16}/>{t("Export","Exportă")}</button>
       </div>
     </div>
-    <p className="editor-state" role="status">{isSaving?t("Saving","Se salvează"):dirty?t("Unsaved changes","Modificări nesalvate"):t("Saved","Salvat")}</p>
+    {localPreview?<p className="editor-state" role="status">{isSaving?t("Saving","Se salvează"):dirty?t("Unsaved changes","Modificări nesalvate"):t("Saved","Salvat")}</p>:<div className="editor-state button-row">
+      <span>{t("Edits stay in this page. Export a copy to keep it.","Modificările rămân în această pagină. Exportă o copie ca să le păstrezi.")}</span>
+      <button type="button" className="text-link" onClick={resetTemplate}>{t("Reset to template","Revino la șablon")}</button>
+    </div>}
     <div className="builder-mobile-tabs" ref={tabList} role="tablist" aria-label={t("Editor views","Vizualizări ale editorului")}>
       {builderViews.map((item,index)=><button key={item} type="button" id={baseId+"-"+item+"-tab"} role="tab" aria-selected={view===item} tabIndex={view===item?0:-1}
         aria-controls={baseId+"-"+item} onClick={()=>switchView(item)} onKeyDown={event=>{
@@ -276,9 +294,16 @@ export function Builder({locale,initialGraph,id,loggedIn,resume,prices}:{locale:
         <div className="form-grid">{[data.before,data.after].map((rows,i)=><div key={i}><h3>{i?t("After","După"):t("Before","Înainte")}</h3><div className="table-scroll"><table><thead><tr>{rows[0].map(cell=><th key={cell}>{cell}</th>)}</tr></thead><tbody>{rows.slice(1).map((row,j)=><tr key={j}>{row.map((cell,k)=><td key={k}>{cell}</td>)}</tr>)}</tbody></table></div></div>)}</div>
         {data.notes.includes("sampleColumn")&&<p>{copy(locale,issueLabels.sampleColumn)}</p>}
         <h3><Code2 size={18}/> Office Scripts TypeScript</h3><pre>{compile(graph)}</pre></div>}
-      {show==="export"&&valid&&<div className="stack"><h2>{t("Export Office Script","Exportă scriptul Office")}</h2><p>{t("Includes script, workflow JSON, compiler version and installation steps. Office Scripts availability depends on your Excel environment.","Include scriptul, fluxul JSON, versiunea compilatorului și pașii de instalare. Disponibilitatea depinde de mediul Excel.")}</p>
-        {!loggedIn?<Link href={signIn} onClick={carryDraft} className="button button-primary">{t("Sign in to export","Intră în cont pentru export")}<ArrowRight size={16}/></Link>:
-          dirty?<p>{t("Save the current workflow before test checkout.","Salvează fluxul curent înainte de plata de test.")}</p>:<CheckoutForm locale={locale} product="builder" prices={prices} enabled workflow={workflowId} redirectTo={`/${locale}/builder`}/>}</div>}
+      {show==="export"&&valid&&<div className="stack"><h2>{t("Export Office Script","Exportă scriptul Office")}</h2>
+        {localPreview?<><p>{t("Includes script, workflow JSON, compiler version and installation steps. Office Scripts availability depends on your Excel environment.","Include scriptul, fluxul JSON, versiunea compilatorului și pașii de instalare. Disponibilitatea depinde de mediul Excel.")}</p>
+          {!loggedIn?<Link href={signIn} onClick={carryDraft} className="button button-primary">{t("Sign in to export","Intră în cont pentru export")}<ArrowRight size={16}/></Link>:
+            dirty?<p>{t("Save the current workflow before test checkout.","Salvează fluxul curent înainte de plata de test.")}</p>:<CheckoutForm locale={locale} product="builder" prices={prices} enabled workflow={workflowId} redirectTo={`/${locale}/builder`}/>}</>:
+          <><p>{t("Save either example directly to your device. Check Excel compatibility before running the script on a workbook copy.","Salvează oricare dintre exemple direct pe dispozitiv. Verifică compatibilitatea cu Excel înainte de a rula scriptul pe o copie a registrului.")} <Link href={`/${locale}/licensing`}>{t("Licensing and compatibility","Licențe și compatibilitate")}</Link></p>
+          <div className="button-row">
+            <button type="button" className="button button-primary" onClick={()=>downloadExample("blen-office-script-demo.ts",compile(graph),"text/plain;charset=utf-8")}>{t("Download example script","Descarcă scriptul exemplificativ")}</button>
+            <button type="button" className="button button-secondary" onClick={()=>downloadExample("blen-workflow-demo.json",JSON.stringify(graph,null,2),"application/json")}>{t("Save workflow JSON","Salvează fluxul JSON")}</button>
+          </div></>}
+      </div>}
     </section>
   </div>;
 }

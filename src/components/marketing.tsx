@@ -7,8 +7,8 @@ import { tagline } from "@/domain/site-config";
 import { ExampleSet, ExploreIndex } from "./examples";
 import { SystemsVisual } from "./systems-visual";
 
-export function Intro({ tag, title, description, children }: { tag: string; title: string; description: string; children?: React.ReactNode }) {
-  return <section className="page-intro"><p className="eyebrow">{tag}</p><h1>{title}</h1><p className="lede">{description}</p>{children}</section>;
+export function Intro({ tag, title, description, children }: { tag: string; title: string; description?: string; children?: React.ReactNode }) {
+  return <section className="page-intro"><p className="eyebrow">{tag}</p><h1>{title}</h1>{description&&<p className="lede">{description}</p>}{children}</section>;
 }
 
 export function ServiceGrid({ locale }: { locale: Locale }) {

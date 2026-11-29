@@ -76,8 +76,9 @@ export function Navigation({ locale, preview }: { locale: Locale; preview: boole
           {navLink("about",t("About","Despre"))}
           <details className="nav-group"><summary>{t("Explore","Explorează")}<ChevronDown size={15} aria-hidden/></summary><div>
             {navLink("builder",t("Automation Builder","Editor de automatizări"))}
-            {navLink("marketplace",t("Marketplace","Catalog"))}
+            {navLink("marketplace",preview?t("Marketplace","Catalog"):t("Demo catalog","Catalog demo"))}
             {navLink("ops",opsName)}
+            {!preview&&navLink("dashboard",t("Workspace preview","Previzualizare spațiu de lucru"))}
           </div></details>
           <details className="nav-group"><summary>{t("Get started","Începe")}<ChevronDown size={15} aria-hidden/></summary><div>
             {navLink("contact",t("Request a process audit","Solicită un audit de proces"))}

@@ -252,6 +252,10 @@ html[data-reduced-effects] .blen-topbar:not(.app-topbar),html[data-reduced-effec
 .faq-list p,.editorial-prose p {color:var(--muted);line-height:1.65}
 .editorial-prose h2 {font-size:clamp(1.4rem,3vw,2rem);margin-bottom:8px}
 .legal-reading {padding-inline:0;font-size:1.0625rem}
+.legal-reading section {margin-block:8px}
+.legal-reading p {overflow-wrap:anywhere}
+.filters[data-test-prices="false"] {grid-template-columns:minmax(150px,2fr) repeat(2,minmax(85px,1fr))}
+@media(max-width:640px){.filters[data-test-prices="false"] {grid-template-columns:1fr}}
 .inquiry-layout {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:clamp(16px,4vw,48px);align-items:start}
 .inquiry-layout .form-panel {padding:clamp(16px,3vw,30px)}
 .inquiry-layout .form-panel h2 {font-size:clamp(1.35rem,2.8vw,2rem)}

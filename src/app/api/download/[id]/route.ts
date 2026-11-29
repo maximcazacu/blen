@@ -1,9 +1,11 @@
 import { z } from "zod";
 import { account } from "@/server/auth";
 import { artifact } from "@/server/artifact";
+import { previewEnabled } from "@/server/config";
 import { transaction } from "@/server/store";
 import { version } from "@/domain/workflow";
 export async function GET(_:Request,{params}:{params:Promise<{id:string}>}) {
+  if(!previewEnabled()) return new Response(null,{status:404});
   const user=await account();
   if(!user) return new Response(null,{status:401});
   const {id}=await params;
