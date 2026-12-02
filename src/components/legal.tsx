@@ -4,20 +4,28 @@ import { complaintsContact, configuredAuth, contact, previewEnabled, privacyCont
 import { Intro } from "./marketing";
 
 export const provider = {
-  name: "KALIFICARE SRL",
-  taxId: "52191485",
-  registration: "J2025053438006",
-  address: "Sat Alunișu nr. 7A, județul Cluj, România",
-  email: "contact@kalificare.ro",
+  name: "LIFE SKILLS SRL",
+  taxId: "32039947",
+  vatId: "RO32039947",
+  registration: "J2013000638322",
+  address: "Str. Rahovei nr. 6, sc. B, ap. 34, Sibiu, jud. Sibiu, România",
+  email: "contact@lifeskills.ro",
   phone: "+40 749 119 934",
-  source: "https://kalificare.ro/termeni-si-conditii/",
+  source: "https://lifeskills.ro/termeni-si-conditii/",
+  website: "https://lifeskills.ro/",
+  phoneLink: "tel:+40749119934",
 };
+
+export const invoiceIssuer = [
+  `${provider.name} issues invoices to customers for paid blen. projects.`,
+  `${provider.name} emite facturile către clienți pentru proiectele blen. contra cost.`,
+] as const;
 
 export const projectLead = "Maxim Cazacu";
 export const salUrl = "https://reclamatiisal.anpc.ro/";
 
 export const legalTitles = {
-  provider: ["Provider information", "Datele prestatorului"],
+  provider: ["Company and billing details", "Datele firmei și facturare"],
   privacy: ["Privacy information", "Informații privind confidențialitatea"],
   cookies: ["Cookies and browser storage", "Module cookie și stocare în browser"],
   terms: ["Website terms and project inquiries", "Termenii site-ului și cererile de proiect"],
@@ -41,16 +49,18 @@ export function LegalPage({ locale, section }: { locale: Locale; section: LegalS
   const href = (page: string) => `/${locale}/${page}`;
   const content = {
     provider: <>
-      <p>{t("KALIFICARE SRL is the proposed contracting company. The written offer will identify the provider before you commit to any work.", "KALIFICARE SRL este societatea propusă pentru contractare. Oferta scrisă va identifica prestatorul înainte să accepți proiectul.")}</p>
+      <p>{copy(locale, invoiceIssuer)} {t("Your written offer sets out the project fee, applicable taxes and payment terms before you accept.", "Oferta scrisă precizează prețul proiectului, taxele aplicabile și condițiile de plată înainte de acceptare.")}</p>
       <dl className="provider-fields">
         <div><dt>{t("Legal name", "Denumire legală")}</dt><dd>{provider.name}</dd></div>
         <div><dt>{t("Fiscal identification code (CUI)", "Cod unic de înregistrare (CUI)")}</dt><dd>{provider.taxId}</dd></div>
+        <div><dt>{t("VAT identification number", "Cod de înregistrare în scopuri de TVA")}</dt><dd>{provider.vatId}</dd></div>
         <div><dt>{t("Trade Register number", "Număr de înregistrare la Registrul Comerțului")}</dt><dd>{provider.registration}</dd></div>
         <div><dt>{t("Registered office", "Sediu social")}</dt><dd>{provider.address}</dd></div>
-        <div><dt>{t("Published company contact", "Contact general publicat de societate")}</dt><dd><a href={`mailto:${provider.email}`}>{provider.email}</a> · <a href="tel:+40749119934">{provider.phone}</a></dd></div>
+        <div><dt>{t("Company contact", "Contactul societății")}</dt><dd><a href={`mailto:${provider.email}`}>{provider.email}</a> · <a href={provider.phoneLink}>{provider.phone}</a></dd></div>
+        <div><dt>{t("Company website", "Site-ul societății")}</dt><dd><a href={provider.website}>lifeskills.ro</a></dd></div>
       </dl>
       <p>{t("Maxim Cazacu is your blen. contact for scoping, design and technical delivery.", "Maxim Cazacu este contactul tău la blen. pentru definirea proiectului, proiectarea soluției și livrarea tehnică.")} <Link href={href("contact")}>{t("Discuss a project", "Discută un proiect")}</Link></p>
-      <p><a href={provider.source}>{t("Company details published by KALIFICARE", "Datele societății publicate de KALIFICARE")}</a></p>
+      <p><a href={provider.source}>{t("Company details published by Life Skills", "Datele societății publicate de Life Skills")}</a></p>
     </>,
     privacy: <>
       <section className="stack"><h2>{t("Project inquiries", "Cereri de proiect")}</h2>
@@ -84,6 +94,10 @@ export function LegalPage({ locale, section }: { locale: Locale; section: LegalS
         <p>{t("Businesses, independent professionals and individuals can discuss consulting, a paid workflow audit or a custom implementation. The provider identifies itself and sets out the scope, fee, applicable tax, third-party costs and acceptance steps in a written offer or agreement.", "Firmele, profesioniștii independenți și persoanele fizice pot discuta despre consultanță, un audit de proces contra cost sau o implementare personalizată. Prestatorul se identifică și precizează în ofertă sau contract scopul, prețul, regimul fiscal aplicabil, costurile terților și pașii de acceptare.")}</p>
         <p>{t("An inquiry, a diagnostic result or a demo does not place an order. The written offer identifies how to accept it, when the agreement becomes binding and when work can begin.", "Trimiterea unei cereri, rezultatul diagnosticului sau folosirea unei demonstrații nu plasează o comandă. Oferta scrisă precizează cum o accepți, când se încheie contractul și când poate începe lucrul.")}</p>
       </section>
+      <section className="stack"><h2>{t("Billing and payment", "Facturare și plată")}</h2>
+        <p>{copy(locale, invoiceIssuer)} {t("Use the payment details and due dates in your written offer, agreement or invoice.", "Folosește detaliile de plată și termenele din oferta scrisă, contract sau factură.")}</p>
+        <p><Link href={href("provider")}>{t("Company and billing details", "Datele firmei și facturare")}</Link></p>
+      </section>
       <section className="stack"><h2>{t("Public tools and demonstrations", "Instrumente publice și demonstrații")}</h2>
         <p>{t("The self-assessment is indicative. The builder, catalog, workspace and FluxClar Ops use demonstration workflows or fictional records. The website does not take orders or payments.", "Autoevaluarea este orientativă. Editorul, catalogul, spațiul de lucru și FluxClar Ops folosesc fluxuri demonstrative sau înregistrări fictive. Site-ul nu preia comenzi și nu încasează plăți.")}</p>
         <p><Link href={href("provider")}>{t("Provider information", "Datele prestatorului")}</Link> · <Link href={href("refunds")}>{t("Consumer withdrawal and remedies", "Retragere și remedii pentru consumatori")}</Link></p>
@@ -91,6 +105,7 @@ export function LegalPage({ locale, section }: { locale: Locale; section: LegalS
     </>,
     complaints: <>
       <p>{t("For an active engagement, use the complaints channel specified in your offer or agreement. Maxim Cazacu can discuss the technical issue, and the provider named in your agreement handles contractual complaints and any refunds it owes.", "Pentru o colaborare în curs, folosește canalul de reclamații precizat în ofertă sau contract. Maxim Cazacu poate discuta problema tehnică, iar prestatorul din contract gestionează reclamațiile contractuale și rambursările datorate.")}</p>
+      <p>{t("For an invoice or payment question, contact Life Skills.", "Pentru întrebări despre factură sau plată, contactează Life Skills.")} <a href={`mailto:${provider.email}`}>{provider.email}</a> · <a href={provider.phoneLink}>{provider.phone}</a></p>
       {complaintsEmail && <p>{t("Complaints email", "E-mail pentru reclamații")} · <a href={`mailto:${complaintsEmail}`}>{complaintsEmail}</a></p>}
       <p>{t("For project questions or feedback about website accessibility, contact the blen. project team.", "Pentru întrebări despre proiecte sau feedback privind accesibilitatea site-ului, contactează echipa de proiect blen.")} <a href={`mailto:${contact()}`}>{contact()}</a></p>
       <p>{t("Consumers can find information and file an alternative dispute resolution request through Romania’s consumer authority.", "Consumatorii se pot informa și pot depune o cerere de soluționare alternativă a litigiilor prin autoritatea de protecție a consumatorilor din România.")} <a href={salUrl}>{t("ANPC alternative dispute resolution (SAL)", "Soluționarea alternativă a litigiilor (SAL) – ANPC")}</a></p>

@@ -5,7 +5,7 @@ import { Logo, Navigation, ReducedEffects } from "@/components/shell";
 import { copy, type Locale } from "@/domain/catalog";
 import { brand, indexingEnabled, opsName, siteDescription, siteOrigin, tagline } from "@/domain/site-config";
 import { previewEnabled } from "@/server/config";
-import { salUrl } from "@/components/legal";
+import { provider, salUrl } from "@/components/legal";
 import "../theme.css";
 import "../motion.css";
 import "../blen.css";
@@ -63,7 +63,7 @@ export default async function Layout({ children, params }: { children: React.Rea
     <main id="main" className="shell">{children}</main>
     <footer><div className="footer-inner">
       <div><Logo locale={locale} /><p>{t("Process consulting, automation and custom software.","Consultanță de proces, automatizare și software la comandă.")}</p>
-        <p><Link href={`/${locale}/provider`}>{t("Provider details","Datele prestatorului")}</Link></p>
+        <p><Link href={`/${locale}/provider`}>{t("Billing","Facturare")} · {provider.name}</Link></p>
         {preview&&<p>{t("Local preview","Previzualizare locală")}</p>}<div className="footer-group"><ReducedEffects locale={locale}/></div></div>
       {groups.map(group=><nav className="footer-group" key={group.title} aria-label={group.title}><strong>{group.title}</strong>
         {group.links.map(([slug,label])=><Link key={slug} href={"/"+locale+"/"+slug}>{label}</Link>)}

@@ -29,7 +29,7 @@ import { advisoryEngagements,advisoryServices } from "@/domain/advisory";
 import { serviceCopy } from "@/domain/advisory-copy";
 import { brand, indexingEnabled, opsName, publicPaths, siteDescription, siteOrigin, tagline } from "@/domain/site-config";
 import { pillars } from "@/domain/service-pillars";
-import { isLegalSection, LegalPage, legalTitles, projectLead } from "@/components/legal";
+import { invoiceIssuer, isLegalSection, LegalPage, legalTitles, projectLead } from "@/components/legal";
 type PageProps={params:Promise<{locale:string;section?:string[]}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
 const pageNames:Record<string,Copy>={services:["Services","Servicii"],solutions:["Solutions","Soluții"],builder:["Automation Builder","Editor de automatizări"],marketplace:["Automation Marketplace","Catalog de automatizări"],"custom-automation":["Custom Automation","Automatizare la comandă"],ops:[opsName,opsName],"how-it-works":["How it works","Cum funcționează"],about:["About","Despre"],contact:["Contact","Contact"],faq:["FAQ","Întrebări frecvente"],login:["Sign in","Autentificare"],register:["Register","Înregistrare"],"forgot-password":["Password recovery","Recuperare parolă"],dashboard:["Workspace","Contul meu"],admin:["Administration","Administrare"],checkout:["Test checkout","Plată de test"]};
 export async function generateMetadata({params}:PageProps):Promise<Metadata>{
@@ -152,7 +152,7 @@ export default async function Page({params,searchParams}:PageProps) {
           <p>{t("Project inquiries and technical delivery at blen.","Cereri de proiect și livrare tehnică la blen.")}</p>
           <a href={`mailto:${email}`}>{email}</a>
           {phone&&<a href={`tel:${phone.replace(/[^+\d]/g,"")}`}>{phone}</a>}
-          <p>{t("Your written offer will identify the contracting provider.","Oferta scrisă va identifica prestatorul.")} <Link className="text-link" href={href("provider")}>{t("Provider information","Datele prestatorului")}</Link></p>
+          <p>{copy(locale, invoiceIssuer)} <Link className="text-link" href={href("provider")}>{t("Company and billing details","Datele firmei și facturare")}</Link></p>
           {audit&&<Link className="text-link" href={href("contact?engagement=implementation")}>{t("Discuss a different project","Discută un alt proiect")}</Link>}
           <Link className="button button-secondary" href={href("consulting/business-diagnostic")}>{t("Start the diagnostic","Începe diagnosticul")}</Link>
           {!user&&local&&<Link href={href("login?next="+encodeURIComponent(href("contact?advisory=1")))}>{t("Sign in to track a test request","Intră în cont pentru a urmări o cerere de test")}</Link>}
@@ -216,7 +216,7 @@ export default async function Page({params,searchParams}:PageProps) {
       faq:[[["What does the audit cost?","Cât costă auditul?"],["We quote the fee by email once we know which process you want reviewed. You can decide whether to proceed after receiving the quote.","Comunicăm prețul prin e-mail după ce aflăm ce proces vrei să analizăm. Poți decide dacă vrei să continuăm după ce primești oferta."]],[["When does the discovery call happen?","Când are loc apelul?"],["After the audit, we review the findings with you and agree on next priorities.","După audit, discutăm concluziile împreună și stabilim ce are prioritate."]],[["What if I need integrations?","Dacă am nevoie de integrări?"],["We can scope implementation after the process and its rules are clear.","Putem stabili ce integrăm după ce sunt clare procesul și regulile lui."]]],
       about:[
         [["Our focus","Direcția noastră"],["At blen. we turn operational questions into clear requirements, defined responsibilities and systems people can use.","La blen. transformăm întrebările operaționale în cerințe clare, responsabilități definite și sisteme pe care oamenii le pot folosi."]],
-        [["Who you work with","Cu cine lucrezi"],[`${projectLead} leads consulting, design and technical delivery. The written offer will identify the company responsible for delivery and invoicing.`,`${projectLead} coordonează consultanța, proiectarea și livrarea tehnică. Oferta scrisă va identifica societatea responsabilă de livrare și facturare.`]],
+        [["Who you work with","Cu cine lucrezi"],[`${projectLead} leads consulting, design and technical delivery. ${invoiceIssuer[0]}`,`${projectLead} coordonează consultanța, proiectarea și livrarea tehnică. ${invoiceIssuer[1]}`]],
         [["From process to implementation","De la proces la implementare"],["Automation is the implementation stage. We can use Excel, Microsoft 365, Power Automate, Copilot Studio, n8n and AI where they fit the agreed workflow.","Automatizarea este etapa de implementare. Putem folosi Excel, Microsoft 365, Power Automate, Copilot Studio, n8n și AI acolo unde se potrivesc fluxului definit."]],
         [["Who it’s for","Cui se adresează"],["We work with businesses, teams, independent professionals and individuals. Our initial focus is Romania. This website is available in Romanian and English.","Lucrăm cu firme, echipe, profesioniști independenți și persoane fizice. Ne concentrăm inițial pe România. Site-ul este disponibil în română și engleză."]],
       ],
@@ -235,6 +235,12 @@ export default async function Page({params,searchParams}:PageProps) {
       ] satisfies [string,[Copy,Copy][]][]).map(([heading,questions])=><section className="faq-list" key={heading}>
         <h2>{heading}</h2>{questions.map(([title,body])=><details key={title[0]}><summary>{copy(locale,title)}</summary><p>{copy(locale,body)}</p></details>)}
       </section>)}
+      <section className="faq-list">
+        <h2>{t("Offers and invoicing","Oferte și facturare")}</h2>
+        <details><summary>{t("Who issues my invoice?","Cine îmi emite factura?")}</summary><p>{copy(locale, invoiceIssuer)} <Link href={href("provider")}>{t("See company and billing details","Vezi datele firmei și de facturare")}</Link></p></details>
+        <details><summary>{t("When will I know the total and payment terms?","Când aflu suma totală și condițiile de plată?")}</summary><p>{t("The written offer sets out the agreed scope, price, applicable taxes, and any recurring licensing, AI usage or support costs. Check the payment schedule before accepting.","Oferta scrisă precizează lucrările agreate, prețul, taxele aplicabile și eventualele costuri recurente pentru licențe, utilizare AI sau suport. Verifică termenele de plată înainte de acceptare.")}</p></details>
+        <details><summary>{t("Where do I ask about an invoice or billing correction?","Unde pot întreba despre o factură sau o corectare?")}</summary><p><Link href={href("complaints")}>{t("Contact Life Skills for invoice and payment questions.","Contactează Life Skills pentru întrebări despre factură sau plată.")}</Link></p></details>
+      </section>
     </div>:
     <div className="reading-column editorial-prose">{content[root].map(([title,body])=><article key={title[0]}><h2>{copy(locale,title)}</h2><p>{copy(locale,body)}</p></article>)}
       {root==="about"&&<div className="section compact"><ServiceArtifact index={0} locale={locale}/></div>}
