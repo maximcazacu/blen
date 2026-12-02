@@ -13,6 +13,8 @@ import { prices } from "@/server/commerce";
 import { publicProducts } from "@/server/catalog";
 import { Builder } from "@/components/builder";
 import { AuthForm, CheckoutForm, RequestForm } from "@/components/forms";
+import { DirectInquiry } from "@/components/direct-inquiry";
+import { ImplementationOffers } from "@/components/implementation-offers";
 import { Home,Intro,Methodology,PillarGrid,ServiceArtifact,ServiceGrid,SolutionGrid } from "@/components/marketing";
 import { ServiceDetail } from "@/components/service-detail";
 import { ProductExcerpt } from "@/components/product-excerpt";
@@ -27,7 +29,7 @@ import { advisoryEngagements,advisoryServices } from "@/domain/advisory";
 import { serviceCopy } from "@/domain/advisory-copy";
 import { brand, indexingEnabled, opsName, publicPaths, siteDescription, siteOrigin, tagline } from "@/domain/site-config";
 import { pillars } from "@/domain/service-pillars";
-import { isLegalSection, LegalPage, legalTitles, projectLead, provider } from "@/components/legal";
+import { isLegalSection, LegalPage, legalTitles, projectLead } from "@/components/legal";
 type PageProps={params:Promise<{locale:string;section?:string[]}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
 const pageNames:Record<string,Copy>={services:["Services","Servicii"],solutions:["Solutions","Soluții"],builder:["Automation Builder","Editor de automatizări"],marketplace:["Automation Marketplace","Catalog de automatizări"],"custom-automation":["Custom Automation","Automatizare la comandă"],ops:[opsName,opsName],"how-it-works":["How it works","Cum funcționează"],about:["About","Despre"],contact:["Contact","Contact"],faq:["FAQ","Întrebări frecvente"],login:["Sign in","Autentificare"],register:["Register","Înregistrare"],"forgot-password":["Password recovery","Recuperare parolă"],dashboard:["Workspace","Contul meu"],admin:["Administration","Administrare"],checkout:["Test checkout","Plată de test"]};
 export async function generateMetadata({params}:PageProps):Promise<Metadata>{
@@ -85,6 +87,7 @@ export default async function Page({params,searchParams}:PageProps) {
   if(root==="services") {
     if(!slug)return <>
       <Intro tag="blen." title={t("Services","Servicii")} description={t("We help businesses, independent professionals and individuals define what needs to change and build practical solutions.","Ajutăm firmele, profesioniștii independenți și persoanele fizice să stabilească ce trebuie schimbat și să construiască soluții practice.")}/>
+      <ImplementationOffers locale={locale}/>
       <PillarGrid locale={locale}/>
       <section className="section blen-section" id="implementation"><div className="section-heading"><h2>{t("Tools chosen for the work","Instrumente alese pentru proiect")}</h2></div><ServiceGrid locale={locale}/></section>
       <div className="section compact button-row">{link("contact",t("Let's talk","Hai să discutăm"))}<Link className="button button-secondary" href={href("consulting")}>{t("Explore process consulting","Vezi opțiunile de consultanță")}</Link></div>
@@ -97,6 +100,7 @@ export default async function Page({params,searchParams}:PageProps) {
       <p className="implementation-technology" data-tone={service.tone}>{t("Built with","Folosim")} <strong>{copy(locale,service.technology)}</strong></p>
     </Intro>
       <div className="glass form-panel stack tool-example" data-tone={service.tone}><div className="example-label"><span className="tool-icon"><Image src={service.icon} alt="" fill sizes="44px" unoptimized/></span><p className="eyebrow">{t("EXAMPLE PROJECT","EXEMPLU DE PROIECT")}</p></div><h2>{copy(locale,service.example)}</h2><p>{t("We begin with the process, its rules and responsibilities, then agree scope, licensing and acceptance criteria for this implementation.","Pornim de la proces, reguli și responsabilități, apoi stabilim scopul, licențele și criteriile de acceptare pentru implementare.")}</p>{link("contact?engagement=implementation",t("Discuss your workflow","Discută despre fluxul tău"))}<Link href={href("consulting")}>{t("Review the process before choosing a tool","Analizează procesul înainte să alegi un instrument")}</Link></div>
+      <ImplementationOffers locale={locale} slug={slug}/>
       {slug==="copilot-studio"&&<CopilotDemo locale={locale} scenario={query.scenariu}/>}</>;
   }
   if(root==="marketplace") {
@@ -115,7 +119,7 @@ export default async function Page({params,searchParams}:PageProps) {
       <Link className="button button-secondary" href={href("builder?template="+product.template)}>{t("Preview in builder","Previzualizează în editor")}<ArrowRight size={16}/></Link></section>
       <aside className="glass form-panel stack">{local?<><p className="eyebrow">{stripeEnabled()?"STRIPE TEST":t("LOCAL SIMULATION","SIMULARE LOCALĂ")}</p><h2>{t("Get the demo package","Obține pachetul demo")}</h2>
       {price&&<p>{currency(locale,price.EUR,"EUR")} · {currency(locale,price.RON,"RON")}</p>}<p>{t("The local ZIP is available after test confirmation. No commercial support commitment applies.","Arhiva ZIP locală este disponibilă după confirmarea testului. Pachetul nu include suport comercial.")}</p>
-      <CheckoutForm locale={locale} product={product.id} prices={price} enabled={Boolean(user)} redirectTo={href("marketplace/"+slug)}/></>:<><h2>{t("Adapt it to your workflow","Adaptează-l la fluxul tău")}</h2><p>{t("Tell us what you need to automate. Scope, compatibility and delivery are agreed in a written offer from KALIFICARE SRL.","Spune-ne ce ai nevoie să automatizezi. Scopul, compatibilitatea și predarea se stabilesc printr-o ofertă scrisă de la KALIFICARE SRL.")}</p>{link("contact?engagement=implementation",t("Discuss a custom project","Discută un proiect la comandă"))}</>}</aside></div>
+      <CheckoutForm locale={locale} product={product.id} prices={price} enabled={Boolean(user)} redirectTo={href("marketplace/"+slug)}/></>:<><h2>{t("Adapt it to your workflow","Adaptează-l la fluxul tău")}</h2><p>{t("Tell us what you need to automate. Scope, compatibility and delivery are agreed in a written offer.","Spune-ne ce ai nevoie să automatizezi. Scopul, compatibilitatea și predarea se stabilesc printr-o ofertă scrisă.")}</p>{link("contact?engagement=implementation",t("Discuss a custom project","Discută un proiect la comandă"))}</>}</aside></div>
       <section className="section compact"><h2>{t("Related automations","Automatizări similare")}</h2><div className="button-row">{listed.filter(other=>other!==product).map(other=><Link key={other.id} className="button button-secondary" href={href("marketplace/"+other.slug)}>{copy(locale,other.title)}</Link>)}</div></section></>;
   }
   if(root==="builder"&&!slug) {
@@ -140,7 +144,7 @@ export default async function Page({params,searchParams}:PageProps) {
     return <><Intro tag="blen."
       title={audit?t("Request a process audit","Solicită un audit de proces"):t("Discuss a project","Discută un proiect")}
       description={audit?t("Tell us which process you want to improve. We’ll follow up by email to agree the scope and price before the audit begins.","Spune-ne ce proces vrei să îmbunătățești. Revenim prin e-mail pentru a stabili ce analizăm și cât costă înainte de a începe auditul."):t("Describe the workflow and the outcome you need. We’ll follow up by email to discuss the scope.","Descrie fluxul de lucru și rezultatul dorit. Revenim prin e-mail pentru a discuta ce presupune proiectul.")}/>
-      <div className="inquiry-layout"><ConsultationForm locale={locale} token={randomUUID()} tracking={Boolean(user)} enabled={local} inboxEmail={email} service={audit?"process-audit":requestedService} engagement={audit?"discovery":requestedEngagement}/>
+      <div className="inquiry-layout">{!local && process.env.BLEN_DIRECT_INQUIRIES === "1" ? <DirectInquiry locale={locale} audit={audit} recipient={email}/> : <ConsultationForm locale={locale} token={randomUUID()} tracking={Boolean(user)} enabled={local} inboxEmail={email} service={audit?"process-audit":requestedService} engagement={audit?"discovery":requestedEngagement}/>}
         <aside className="glass form-panel stack">
           {audit&&<><h2>{t("What happens next","Ce urmează")}</h2>
             <p>{t("The paid audit maps the current workflow and pinpoints bottlenecks. On the discovery call, we review the findings and agree what to standardize first.","Auditul contra cost cartografiază fluxul actual și identifică blocajele. În apelul de după audit, discutăm concluziile și stabilim ce standardizăm mai întâi.")}</p></>}
@@ -148,7 +152,7 @@ export default async function Page({params,searchParams}:PageProps) {
           <p>{t("Project inquiries and technical delivery at blen.","Cereri de proiect și livrare tehnică la blen.")}</p>
           <a href={`mailto:${email}`}>{email}</a>
           {phone&&<a href={`tel:${phone.replace(/[^+\d]/g,"")}`}>{phone}</a>}
-          <p>{t("Offers, contracts and invoices are issued by KALIFICARE SRL.","Ofertele, contractele și facturile sunt emise de KALIFICARE SRL.")} <Link className="text-link" href={href("provider")}>{t("Provider information","Datele prestatorului")}</Link></p>
+          <p>{t("Your written offer will identify the contracting provider.","Oferta scrisă va identifica prestatorul.")} <Link className="text-link" href={href("provider")}>{t("Provider information","Datele prestatorului")}</Link></p>
           {audit&&<Link className="text-link" href={href("contact?engagement=implementation")}>{t("Discuss a different project","Discută un alt proiect")}</Link>}
           <Link className="button button-secondary" href={href("consulting/business-diagnostic")}>{t("Start the diagnostic","Începe diagnosticul")}</Link>
           {!user&&local&&<Link href={href("login?next="+encodeURIComponent(href("contact?advisory=1")))}>{t("Sign in to track a test request","Intră în cont pentru a urmări o cerere de test")}</Link>}
@@ -161,7 +165,7 @@ export default async function Page({params,searchParams}:PageProps) {
     <div className="inquiry-layout">
       {local?<RequestForm locale={locale} token={randomUUID()} ops={ops} contact={contact()} tracking={Boolean(user)}/>:<ConsultationForm locale={locale} token={randomUUID()} tracking={false} enabled={false} inboxEmail={contact()} engagement="implementation" opsPilot={ops}/>}
       <aside className="glass form-panel stack"><h2>{t("From request to project scope","De la cerere la definirea proiectului")}</h2>
-        <p>{t("Maxim Cazacu discusses the work with you. The scope, price and delivery are then set out in a written offer from KALIFICARE SRL.","Maxim Cazacu discută cu tine despre proiect. Scopul, prețul și predarea sunt apoi precizate într-o ofertă scrisă de la KALIFICARE SRL.")}</p>
+        <p>{t("Maxim Cazacu discusses the work with you. The scope, price and delivery are then set out in a written offer.","Maxim Cazacu discută cu tine despre proiect. Scopul, prețul și predarea sunt apoi precizate într-o ofertă scrisă.")}</p>
         <Link href={href("contact")}>{t("Need help defining the process? Request a consultation.","Ai nevoie să definești procesul? Solicită o consultație.")}</Link>
         {!user&&local&&<Link href={href("login")}>{t("Sign in to track your test request","Intră în cont pentru a urmări cererea de test")}</Link>}
       </aside></div></>;
@@ -212,7 +216,7 @@ export default async function Page({params,searchParams}:PageProps) {
       faq:[[["What does the audit cost?","Cât costă auditul?"],["We quote the fee by email once we know which process you want reviewed. You can decide whether to proceed after receiving the quote.","Comunicăm prețul prin e-mail după ce aflăm ce proces vrei să analizăm. Poți decide dacă vrei să continuăm după ce primești oferta."]],[["When does the discovery call happen?","Când are loc apelul?"],["After the audit, we review the findings with you and agree on next priorities.","După audit, discutăm concluziile împreună și stabilim ce are prioritate."]],[["What if I need integrations?","Dacă am nevoie de integrări?"],["We can scope implementation after the process and its rules are clear.","Putem stabili ce integrăm după ce sunt clare procesul și regulile lui."]]],
       about:[
         [["Our focus","Direcția noastră"],["At blen. we turn operational questions into clear requirements, defined responsibilities and systems people can use.","La blen. transformăm întrebările operaționale în cerințe clare, responsabilități definite și sisteme pe care oamenii le pot folosi."]],
-        [["Who you work with","Cu cine lucrezi"],[`${projectLead} leads consulting, design and technical delivery. ${provider.name} is the company that issues offers, signs agreements and invoices for blen. work.`,`${projectLead} coordonează consultanța, proiectarea și livrarea tehnică. ${provider.name} este societatea care emite oferte, încheie contracte și facturează serviciile și livrabilele blen.`]],
+        [["Who you work with","Cu cine lucrezi"],[`${projectLead} leads consulting, design and technical delivery. The written offer will identify the company responsible for delivery and invoicing.`,`${projectLead} coordonează consultanța, proiectarea și livrarea tehnică. Oferta scrisă va identifica societatea responsabilă de livrare și facturare.`]],
         [["From process to implementation","De la proces la implementare"],["Automation is the implementation stage. We can use Excel, Microsoft 365, Power Automate, Copilot Studio, n8n and AI where they fit the agreed workflow.","Automatizarea este etapa de implementare. Putem folosi Excel, Microsoft 365, Power Automate, Copilot Studio, n8n și AI acolo unde se potrivesc fluxului definit."]],
         [["Who it’s for","Cui se adresează"],["We work with businesses, teams, independent professionals and individuals. Our initial focus is Romania. This website is available in Romanian and English.","Lucrăm cu firme, echipe, profesioniști independenți și persoane fizice. Ne concentrăm inițial pe România. Site-ul este disponibil în română și engleză."]],
       ],

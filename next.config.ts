@@ -7,6 +7,7 @@ export default function config(phase: string): NextConfig {
     process.env.FLOWELIX_PREVIEW === "1" || process.env.STRIPE_SECRET_KEY || process.env.STRIPE_WEBHOOK_SECRET
   )) throw new Error("The local preview and Stripe test configuration require the local development server.");
   return {
+    output: process.env.BLEN_CLOUDFLARE_BUILD === "1" ? "standalone" : undefined,
     distDir: process.env.FLOWELIX_E2E === "1" ? ".next-test" : ".next",
     devIndicators: false,
     agentRules: false,

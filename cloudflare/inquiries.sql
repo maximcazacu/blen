@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS inquiries (
+  reference TEXT PRIMARY KEY,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  locale TEXT NOT NULL, topic TEXT NOT NULL, name TEXT NOT NULL,
+  reply_email TEXT NOT NULL, message TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS inquiry_limits (
+  bucket TEXT PRIMARY KEY, expires INTEGER NOT NULL, attempts INTEGER NOT NULL
+);

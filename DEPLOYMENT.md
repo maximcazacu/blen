@@ -16,3 +16,11 @@ See [Supabase’s Next.js Auth guide](https://supabase.com/docs/guides/auth/serv
 Before preparing an externally hosted deployment, complete the service-backed persistence and authorization paths, configure transactional email, validate Office Scripts in Excel and exercise Stripe against a real test endpoint. Approve the provider and legal facts and test commercial pricing and invoicing before introducing any live mode.
 
 The Next.js architecture can target a server runtime after these changes. The local SQLite adapter and preview login deliberately cannot serve as an external deployment.
+
+## Cloudflare Pages
+
+The `blen-automation` Pages project follows the GitHub branch `design/liquid-glass`. Its build command is `npm run build:pages` with output directory `.pages-dist` and Node 24. The packaging step bundles OpenNext as a Pages advanced-mode Worker. Pages serves public assets and Next.js static chunks directly.
+
+The production contact page uses the `INQUIRIES` D1 binding when `BLEN_DIRECT_INQUIRIES=1`. Initialize it with `npx wrangler d1 execute blen-inquiries --remote --file cloudflare/inquiries.sql`. Authorized account users can find submissions under Cloudflare → D1 → blen-inquiries → Studio → inquiries. Each receipt corresponds to a stored request. Email forwarding is a separate integration. Keep preview deployment bindings separate if enabling other branches.
+
+The public deployment keeps indexing off and commercial transactions disabled during review. Local-only SQLite and demonstration accounts are available through the existing development server.

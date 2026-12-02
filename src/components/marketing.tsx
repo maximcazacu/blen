@@ -5,6 +5,7 @@ import { copy, services, type Locale } from "@/domain/catalog";
 import { method, pillars } from "@/domain/service-pillars";
 import { tagline } from "@/domain/site-config";
 import { ExampleSet, ExploreIndex } from "./examples";
+import { ToolOrbit } from "./tool-orbit";
 import { SystemsVisual } from "./systems-visual";
 
 export function Intro({ tag, title, description, children }: { tag: string; title: string; description?: string; children?: React.ReactNode }) {
@@ -94,6 +95,7 @@ export function Home({ locale }: { locale: Locale }) {
       <Link className="audit-link" href={`/${locale}/contact`}>{t("Start with a process audit","Începe cu un audit de proces")}</Link>
     </section>
     <SystemsVisual locale={locale}/>
+    <ToolOrbit locale={locale}/>
     <section className="editorial-section" id="services">
       <div className="editorial-heading"><h2>{t("What we improve","Ce putem îmbunătăți")}</h2><p>{t("Start with the work. Choose the tools once the process and responsibilities are clear.","Începem cu activitatea ta. Alegem instrumentele după ce procesul și responsabilitățile sunt clare.")}</p></div>
       <PillarGrid locale={locale}/>

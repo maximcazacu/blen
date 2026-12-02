@@ -16,12 +16,12 @@ export function statusLabel(locale:Locale,status:Product["status"]) {
   const labels:Record<Product["status"],Copy>={draft:["Draft","Ciornă"],demo:["Demo","Demo"],custom:["Custom quote","Ofertă la comandă"],"coming-soon":["Coming soon","În pregătire"],archived:["Archived","Arhivat"]};
   return copy(locale,labels[status]);
 }
-export const spreadsheetIcon = "/tools/spreadsheet.svg";
+export const spreadsheetIcon = "/tools/excel.png";
 
 export const services = [
   {
     slug:"copilot-studio",title:["AI assistants for your team","Asistenți AI pentru echipa ta"],
-    technology:["Copilot Studio","Copilot Studio"],icon:"/tools/ai-assistant.svg",tone:"violet",
+    technology:["Copilot Studio","Copilot Studio"],icon:"/tools/copilot-studio.svg",tone:"violet",
     description:["We help you build assistants that answer from approved documents and pass uncertain requests to your team.","Te ajutăm să construiești asistenți care răspund pe baza documentelor aprobate și trimit solicitările neclare către echipă."],
     example:["A policy assistant that cites sources and hands off uncertain requests.","Un asistent care citează procedurile interne și trimite cererile neclare către echipă."],
   },
@@ -33,13 +33,13 @@ export const services = [
   },
   {
     slug:"power-automate",title:["Approval workflows","Fluxuri de aprobare"],
-    technology:["Power Automate","Power Automate"],icon:"/tools/workflow.svg",tone:"blue",
+    technology:["Power Automate","Power Automate"],icon:"/tools/power-automate.svg",tone:"blue",
     description:["We help you send requests to the right approver, notify your team and record each decision.","Te ajutăm să trimiți cererile către persoana potrivită, să notifici echipa și să înregistrezi fiecare decizie."],
     example:["Route an internal request to the right approver and record the outcome.","Trimite o cerere internă către aprobatorul potrivit și înregistrează rezultatul."],
   },
   {
     slug:"n8n",title:["App and data integrations","Integrări între aplicații"],
-    technology:["n8n","n8n"],icon:"/tools/integration.svg",tone:"pink",
+    technology:["n8n","n8n"],icon:"/tools/n8n.svg",tone:"pink",
     description:["We help you connect the tools you use and sync records across approved systems.","Te ajutăm să conectezi aplicațiile pe care le folosești și să sincronizezi înregistrările între sistemele aprobate."],
     example:["Synchronize request metadata between two approved systems using scoped credentials.","Sincronizează metadatele cererilor între două sisteme aprobate, cu acces limitat."],
   },

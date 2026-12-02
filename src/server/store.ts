@@ -1,5 +1,5 @@
 import "server-only";
-import { DatabaseSync } from "node:sqlite";
+import type { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { resolve,dirname } from "node:path";
 import { previewEnabled } from "./config";
@@ -10,6 +10,7 @@ export function db() {
   if (globals.flowelixDb) return globals.flowelixDb;
   const file = resolve(process.env.FLOWELIX_DB || ".flowelix/demo.sqlite");
   mkdirSync(dirname(file),{recursive:true});
+  const { DatabaseSync } = process.getBuiltinModule("node:sqlite") as typeof import("node:sqlite");
   const connection = new DatabaseSync(file,{timeout:5000});
   connection.exec(`
     PRAGMA journal_mode = WAL;
