@@ -9,7 +9,9 @@ await cp(".open-next/assets", output, { recursive: true });
 const assets = await readdir(output);
 const worker = join(output, "_worker.js");
 await cp(".open-next/pages-bundle", worker, { recursive: true });
-await rename(join(worker, "pages-entry.js"), join(worker, "index.js"));
+await rename(join(worker, "pages-entry.js"), join(worker, "application.mjs"));
+// Pages compiles the entry with its own Wrangler. Additional ES modules are uploaded intact.
+await writeFile(join(worker, "index.js"), 'export { default } from "./application.mjs";\n');
 await rm(join(worker, "README.md"), { force: true });
 await rm(join(worker, "pages-entry.js.map"), { force: true });
 const exclude = assets.filter(name => !name.startsWith("_")).map(name => 
