@@ -1,0 +1,14 @@
+name: Build blen. on Cloudflare Pages
+on:
+  push:
+    branches: [design/liquid-glass]
+permissions: {}
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger the connected Pages build
+        env:
+          DEPLOY_HOOK: ${{ secrets.BLEN_PAGES_DEPLOY_HOOK }}
+        run: curl --fail --silent --show-error --output /dev/null --request POST "$DEPLOY_HOOK"
+
