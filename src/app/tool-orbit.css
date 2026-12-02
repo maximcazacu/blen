@@ -27,11 +27,5 @@
   .orbit-stage {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));height:auto;gap:.75rem;padding:1rem 0}
   .orbit-stage li {position:static;width:auto;animation:none}
 }
-.offer-list {list-style:none;padding:0;border-top:1px solid var(--line)}
-.offer-list li {border-bottom:1px solid var(--line);padding:1.3rem 0;display:grid;align-items:baseline;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) auto;gap:2rem}
-.offer-list h3,.offer-list p {margin:0}
-.offer-list strong {white-space:nowrap;color:var(--blue)}
-@media(max-width:720px){.offer-list li{grid-template-columns:1fr;gap:.6rem}}
-
 .direct-fields {display:grid;gap:1rem;margin:0;padding:0;border:0;min-width:0}
 .direct-fields [hidden]{display:none}

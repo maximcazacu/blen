@@ -411,3 +411,28 @@ html[data-reduced-effects] .react-flow__controls {background:var(--surface);back
 @media(forced-colors:active) {
   .diagnostic-paper progress {appearance:auto;accent-color:Highlight}
 }
+
+.blen-opening .audit-link + .audit-link {margin-inline-start:1rem}
+.implementation-pricing {scroll-margin-top: 1rem}
+.implementation-pricing-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.85rem,2vw,1.5rem);margin-block:1.75rem}
+.implementation-pricing-grid[data-single="true"] {grid-template-columns:minmax(0,46rem)}
+.implementation-offer {display:grid;grid-template-rows:subgrid;grid-row:span 2;row-gap:0;background:var(--surface-glass);border:1px solid var(--line);border-radius:var(--glass-radius);overflow:hidden}
+.implementation-offer-header,.implementation-offer-body {display:flex;flex-direction:column;gap:.8rem;padding:clamp(1rem,2.1vw,1.75rem)}
+.implementation-offer-header {background:linear-gradient(150deg,var(--blue-soft),var(--surface-glass));border-bottom:1px solid var(--line)}
+.implementation-offer :is(p,h3,h4,ul) {margin:0}
+.implementation-offer h3 {font-size:clamp(1.3rem,2.1vw,1.7rem);line-height:1.13}
+.implementation-offer h4 {font-size:1rem}
+.implementation-offer-category {color:var(--blue-hover);font-weight:700}
+.implementation-offer-price {display:grid;gap:.3rem;margin-top:auto;padding-top:.45rem}
+.implementation-offer-price strong {font-family:Bricolage,Instrument,system-ui,sans-serif;font-size:clamp(1.45rem,2.65vw,2.23rem);line-height:1.1;letter-spacing:-.04em}
+.implementation-offer-price strong span {font:700 .95rem Instrument,system-ui,sans-serif;letter-spacing:normal}
+.implementation-offer-price>span,.implementation-offer-scope {color:var(--muted)}
+.implementation-offer-body .checks li {align-items:baseline}
+.implementation-offer-body .checks li::before {content:"✓";color:var(--blue);font-weight:700}
+.implementation-offer-links {display:flex;flex-wrap:wrap;gap:.5rem 1rem;margin-top:auto}
+.implementation-pricing-note {display:flex;align-items:center;justify-content:space-between;gap:1.25rem 2rem;flex-wrap:wrap}
+.implementation-pricing-note p {max-width:66ch;margin:0}
+@media (max-width:760px) {
+  .implementation-pricing-grid {grid-template-columns:minmax(0,1fr)}
+  .implementation-offer {grid-template-rows:auto auto;grid-row:auto}
+}

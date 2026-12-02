@@ -28,6 +28,7 @@ import { BusinessDiagnostic,ConsultationForm } from "@/components/advisory-forms
 import { advisoryEngagements,advisoryServices } from "@/domain/advisory";
 import { serviceCopy } from "@/domain/advisory-copy";
 import { brand, indexingEnabled, opsName, publicPaths, siteDescription, siteOrigin, tagline } from "@/domain/site-config";
+import { searchCopy } from "@/domain/search-copy";
 import { pillars } from "@/domain/service-pillars";
 import { invoiceIssuer, isLegalSection, LegalPage, legalTitles, projectLead } from "@/components/legal";
 type PageProps={params:Promise<{locale:string;section?:string[]}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
@@ -42,9 +43,10 @@ export async function generateMetadata({params}:PageProps):Promise<Metadata>{
   const product=root==="marketplace"&&slug?publicProducts().find(item=>item.slug===slug):undefined;
   const label=root==="consulting"?(advisory?serviceCopy[advisory].title:slug==="business-diagnostic"?diagnosticTitle:advisoryTitle):
     product?.title??pillar?.title??implementation?.title??(isLegalSection(root)?legalTitles[root]:pageNames[root]);
-  const title=label?copy(lang,label):copy(lang,tagline);
-  const description=copy(lang,product?.description??pillar?.intro??implementation?.description??(advisory?serviceCopy[advisory].summary:siteDescription));
   const suffix=section.length?"/"+section.join("/"):"";
+  const search=searchCopy[suffix];
+  const title=copy(lang,search?.title??label??tagline);
+  const description=copy(lang,search?.description??product?.description??pillar?.intro??implementation?.description??(advisory?serviceCopy[advisory].summary:siteDescription));
   const canonical=siteOrigin()+"/"+lang+suffix;
   const index=indexingEnabled()&&publicPaths.includes(suffix);
   const socialTitle=label?title+" | "+brand:brand+" — "+title;
@@ -238,6 +240,7 @@ export default async function Page({params,searchParams}:PageProps) {
       <section className="faq-list">
         <h2>{t("Offers and invoicing","Oferte și facturare")}</h2>
         <details><summary>{t("Who issues my invoice?","Cine îmi emite factura?")}</summary><p>{copy(locale, invoiceIssuer)} <Link href={href("provider")}>{t("See company and billing details","Vezi datele firmei și de facturare")}</Link></p></details>
+        <details><summary>{t("How much does an automation project cost?","Cât costă un proiect de automatizare?")}</summary><p>{t("Estimates vary by workflow and the tools it needs. Compare the three starting scopes and their price ranges.","Estimările variază în funcție de flux și de instrumentele necesare. Compară cele trei variante și intervalele de preț.")} <Link href={href("services#pricing")}>{t("See implementation prices","Vezi prețurile de implementare")}</Link></p></details>
         <details><summary>{t("When will I know the total and payment terms?","Când aflu suma totală și condițiile de plată?")}</summary><p>{t("The written offer sets out the agreed scope, price, applicable taxes, and any recurring licensing, AI usage or support costs. Check the payment schedule before accepting.","Oferta scrisă precizează lucrările agreate, prețul, taxele aplicabile și eventualele costuri recurente pentru licențe, utilizare AI sau suport. Verifică termenele de plată înainte de acceptare.")}</p></details>
         <details><summary>{t("Where do I ask about an invoice or billing correction?","Unde pot întreba despre o factură sau o corectare?")}</summary><p><Link href={href("complaints")}>{t("Contact Life Skills for invoice and payment questions.","Contactează Life Skills pentru întrebări despre factură sau plată.")}</Link></p></details>
       </section>
