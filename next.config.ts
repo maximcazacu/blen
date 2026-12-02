@@ -14,7 +14,7 @@ export default function config(phase: string): NextConfig {
     poweredByHeader: false,
     async headers() {
       return [{ source: "/:path*", headers: [
-        ...(!indexingEnabled() ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] : []),
+        ...(!process.env.BLEN_CLOUDFLARE_BUILD && !indexingEnabled() ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] : []),
         { key: "Referrer-Policy", value: "no-referrer" },
         { key: "X-Content-Type-Options", value: "nosniff" },
         { key: "X-Frame-Options", value: "DENY" },
@@ -23,7 +23,7 @@ export default function config(phase: string): NextConfig {
     },
     async redirects() {
       return [
-        { source: "/", destination: "/ro", permanent: false },
+        { source: "/", destination: "/ro", permanent: true },
         { source: "/index.html", has:[{type:"query",key:"pilot",value:"ops"}], destination: "/ro/custom-automation", permanent: false },
         { source: "/index.html", has:[{type:"query",key:"scenariu"}], destination: "/ro/services/copilot-studio", permanent: false },
         { source: "/index.html", destination: "/ro", permanent: false },

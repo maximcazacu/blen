@@ -3,7 +3,11 @@
   "name": "blen-automation",
   "no_bundle": true,
   "pages_build_output_dir": ".pages-dist",
-  "vars": {"BLEN_DIRECT_INQUIRIES":"1"},
+  "vars": {
+    "BLEN_DIRECT_INQUIRIES": "1",
+    "BLEN_SITE_URL": "https://blen.ro",
+    "BLEN_INDEXING_ENABLED": "1"
+  },
   "d1_databases": [{"binding":"INQUIRIES","database_name":"blen-inquiries","database_id":"3e049de6-488f-4748-8378-98846a859337"}],
   "compatibility_date": "2026-11-29",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public", "nodejs_compat_populate_process_env"]

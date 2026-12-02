@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { publicPaths, indexingEnabled, siteOrigin } from "@/domain/site-config";
 
+export const dynamic = "force-dynamic";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   if (!indexingEnabled()) return [];
   const base = siteOrigin();

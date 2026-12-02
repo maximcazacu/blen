@@ -47,7 +47,25 @@ async function inquiry(request, env) {
 
 export default {
   async fetch(request, env, ctx) {
-    if (new URL(request.url).pathname !== "/api/inquiries") return app.fetch(request, env, ctx);
-    try { return await inquiry(request, env); } catch { return json({}, 503); }
+    const url = new URL(request.url);
+    if (url.pathname === "/api/inquiries") {
+      try { return await inquiry(request, env); } catch { return json({}, 503); }
+    }
+
+    const publicHost = env.BLEN_INDEXING_ENABLED === "1" && url.origin === env.BLEN_SITE_URL;
+    if (!publicHost && url.pathname === "/sitemap.xml") {
+      return new Response(null, {status:404, headers:{"X-Robots-Tag":"noindex"}});
+    }
+    if (!publicHost && url.pathname === "/robots.txt") {
+      return new Response("User-agent: *\nAllow: /\n", {
+        headers:{"Content-Type":"text/plain; charset=utf-8", "X-Robots-Tag":"noindex"}
+      });
+    }
+    const response = await app.fetch(request, env, ctx);
+    if (publicHost) return response;
+
+    const guarded = new Response(response.body, response);
+    guarded.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return guarded;
   }
 };
