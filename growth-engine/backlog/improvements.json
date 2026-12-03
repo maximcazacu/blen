@@ -2,7 +2,7 @@
   {
     "id": "search-console-read-access",
     "skill": "technical-seo",
-    "summary": "Verify Search Console property access and establish the first page/query baseline",
+    "summary": "Recheck the verified Search Console property when reports finish processing and establish read-only API access",
     "state": "blocked",
     "business": 4,
     "technical": 4,
