@@ -93,11 +93,11 @@ export function Navigation({ locale, preview }: { locale: Locale; preview: boole
       </>}
       <div className="nav-actions">
         {area==="admin"&&<span className="preview-badge">{t("Admin demo","Demonstrație admin")}</span>}
-        <Link aria-label={t("Switch to Romanian","Schimbă limba în engleză")} href={switchTo} hrefLang={other} className="locale" onClick={event=>{
+        <Link aria-label={t("RO · Switch to Romanian","EN · Schimbă limba în engleză")} href={switchTo} hrefLang={other} className="locale" onClick={event=>{
           if(event.defaultPrevented||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
           event.preventDefault();
           window.location.assign(switchTo+window.location.search+window.location.hash);
-        }}><Globe2 size={16} aria-hidden/>{locale.toUpperCase()}</Link>
+        }}><Globe2 size={16} aria-hidden/>{other.toUpperCase()}</Link>
         {preview&&!workspace&&<Link className="workspace-utility" href={href("dashboard")}>{t("Workspace","Contul meu")}</Link>}
         {!app&&<Link className="button button-primary nav-project" href={href("contact?engagement=implementation")}>{inquiry}<ArrowUpRight size={15} aria-hidden/></Link>}
       </div>

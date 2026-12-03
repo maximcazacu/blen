@@ -8,7 +8,10 @@
     "build": "next build --webpack",
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
-    "build:pages": "node scripts/build-pages.mjs"
+    "build:pages": "node scripts/build-pages.mjs",
+    "growth:audit": "node growth-engine/scripts/run.mjs",
+    "growth:validate": "node growth-engine/scripts/validate.mjs",
+    "growth:test": "node --test growth-engine/tests/*.test.mjs"
   },
   "type": "module",
   "private": true,
@@ -32,6 +35,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@opennextjs/cloudflare": "1.20.19",
     "wrangler": "4.170.0"
   }

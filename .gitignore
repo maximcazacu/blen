@@ -13,3 +13,4 @@ playwright-report/
 .wrangler/
 .pages-dist/
 .dev.vars*
+.growth-state/

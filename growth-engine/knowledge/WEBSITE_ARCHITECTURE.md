@@ -1,0 +1,12 @@
+
+# Initial architecture and capability assessment
+
+Verified on 3 December 2026.
+
+- GitHub repository `maximcazacu/blen` is public. Default branch `main` differs from the production branch `design/liquid-glass`. Cloudflare's read API reported production commit `fab8d19`, matching the clean source checkout and the GitHub branch. Preview deployments were disabled. Existing Pages deploy-hook workflow only matches production branch pushes.
+- Next.js App Router, React, TypeScript, Tailwind and local fonts serve Romanian and English through a localized layout and catch-all route. The source also contains demos, a process diagnostic, catalog, builder, Ops and local preview journeys. Market, workspace and checkout preview behavior has separate local boundaries.
+- Cloudflare Pages uses an OpenNext Worker plus static assets. The private D1 binding stores production inquiry receipts. The live audit observed contact form UI and links without submitting. Local preview and tests use SQLite and synthetic data. Legacy Supabase and Stripe configuration remains scoped to supported test paths.
+- The initial audit saw HTTP 308 on the root, HTTP 200 on robots and sitemap, 32 unique sitemap URLs, and 75 HTTP 200 browser navigation results across the inventory, discovered links and key mobile routes. Canonical and language annotations were checked on the configured indexable routes. Google index coverage remained unverified.
+- Browser findings were dominated by the shared language switch. A focused repro found its visible text differed from the accessible name in both localizations. Focused checks also established that the three initial heading alerts came from evaluating streamed markup too early. The runner now waits for the main heading.
+- The first Chromium sample on `/ro` measured desktop LCP 1,404 ms, CLS 0.219, TTFB 601 ms, FCP 1,052 ms and mobile LCP 552 ms, CLS 0. The sample uses Edge Chromium, reduced motion, no network throttling and blocked third parties. Repeat before interpreting layout shift as a regression. Field INP, TBT and user-level attribution remain unavailable. [Core Web Vitals](https://web.dev/articles/vitals)
+- No blen. growth entry appeared in the local automation registry before implementation. GitHub read access, Cloudflare read access, shell, installed Edge and Metricool brand discovery were demonstrated. Search Console, GA4 and a blen. social workspace had no confirmed data connection.

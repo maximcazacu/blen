@@ -1,0 +1,11 @@
+[
+  {
+    "id": "excel-solution-vs-tool",
+    "campaignId": "raport-excel-recurent",
+    "hypothesis": "Un exemplu de raport lunar concret poate genera mai multe vizite calificate decât o introducere despre instrument.",
+    "measurement": "Compare the first two separately tagged LinkedIn assets over the same seven-day window. Record attributable qualified inquiries separately.",
+    "state": "approval_required",
+    "start": null,
+    "result": null
+  }
+]
