@@ -32,6 +32,8 @@ The schema in `orchestration/model.mjs` defines the record. Use a valid campaign
 
 The [editorial calendar](content/CALENDAR.md), [campaign records](campaigns/index.json) and `npm run growth:validate -- --links` provide pilot content and UTM attribution setup. The content records reference local private drafts in `.growth-state/blen/editorial`. Create cross-channel versions only when a distinct audience and format justify them.
 
+Run `npm run growth:campaign-preflight` before reviewing a campaign. It checks the blen. social destination URLs and one 390 px landing-to-contact journey per campaign, then writes a private preflight report. It checks canonical URLs, horizontal overflow, the primary CTA and form visibility. Measurement and submission are separate capabilities.
+
 ## Reuse for another client
 
 Copy and rename `config/client-template.json` so its filename matches its client ID. Supply a verified origin, timezone, route inventory and read-only integration status. Route inventory, copy, private storage and approvals are per client. The pilot ships blen.-specific campaigns and a backlog. A second client needs its own campaign and task records before using signal ingestion. The multi-client audit has isolated files and SQLite data by profile. It does not provide SaaS tenancy or owner authentication. Life Skills activation and migration planning follow pilot validation and separate authorization.

@@ -11,7 +11,8 @@
     "build:pages": "node scripts/build-pages.mjs",
     "growth:audit": "node growth-engine/scripts/run.mjs",
     "growth:validate": "node growth-engine/scripts/validate.mjs",
-    "growth:test": "node --test growth-engine/tests/*.test.mjs"
+    "growth:test": "node --test growth-engine/tests/*.test.mjs",
+    "growth:campaign-preflight": "node growth-engine/scripts/campaign-preflight.mjs"
   },
   "type": "module",
   "private": true,

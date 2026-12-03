@@ -1,6 +1,11 @@
 
 # Growth Engine changes
 
+## 0.1.1 · Pilot follow-up
+
+- Reserved the first viewport during streamed route loading so the footer stays below it. Verified against a controlled replay of the public services response, with a browser regression check at desktop and mobile widths.
+- Added a reusable mobile campaign preflight. It checked all 18 tagged social destinations and verified the three landing-to-inquiry journeys.
+
 ## 0.1.0 · 3 December 2026
 
 - Added 11 Codex skills and validated baseline and client-template profiles.
