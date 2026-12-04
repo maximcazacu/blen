@@ -5,6 +5,7 @@
 
 - Reserved the first viewport during streamed route loading so the footer stays below it. Verified against a controlled replay of the public services response, with a browser regression check at desktop and mobile widths.
 - Added a reusable mobile campaign preflight. It checked all 18 tagged social destinations and verified the three landing-to-inquiry journeys.
+- Added a browser smoke test for the Cloudflare Pages package. It validates the preview noindex header and a fictional inquiry receipt in ephemeral D1.
 
 ## 0.1.0 · 3 December 2026
 

@@ -22,6 +22,8 @@ Use `--http-only` for HTTP checks without a browser. This mode has separate hist
 
 The Codex automation is the recurring operator. It runs the CLI in this checkout, reads the evidence, checks relevant public sources and authorized integrations, and uses the skills to route verified signals or prepare reviewable work. GitHub Actions validates a PR and has no daily trigger or deployment job. The existing Cloudflare production workflow is separate. A local host must be available and able to execute the audit. Review the first triggered run before counting the schedule as proven.
 
+The review workflow also builds the Cloudflare Pages package in dry-run mode and runs a loopback browser smoke test. To repeat it locally, run `npm run build:pages` followed by `npm run test:pages` with the installed Playwright browser. The test verifies the preview noindex header, posts a fictional inquiry to the packaged Worker, and checks that the browser's receipt matches one row in an ephemeral D1 database.
+
 Read [the integration inventory](knowledge/INTEGRATIONS.md) before ingesting data. The committed profile represents verified connection status as of the baseline. Verify connectors independently before changing status. Store all private inputs and analytics snapshots outside Git. Submit a private aggregate evidence record with:
 
 ```powershell
