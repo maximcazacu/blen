@@ -1,4 +1,18 @@
+import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+
+test("language switch shows and announces the destination language in both locales", async ({ page }) => {
+  for (const [locale, other] of [["ro", "en"], ["en", "ro"]]) {
+    await page.goto("/" + locale + "/contact");
+    const switcher = page.locator('a[hreflang="' + other + '"].locale');
+    await expect(switcher).toHaveText(other.toUpperCase());
+    await expect(switcher).toHaveAccessibleName(new RegExp("^" + other.toUpperCase() + " · "));
+    const audit = await new AxeBuilder({ page }).withRules(["label-content-name-mismatch"]).analyze();
+    expect(audit.violations).toEqual([]);
+    await switcher.click();
+    await expect(page).toHaveURL(new RegExp("/" + other + "/contact$"));
+  }
+});
 
 test("mobile steps, canvas and preview share edits with a keyboard-accessible inspector",async({page})=>{
   await page.setViewportSize({width:390,height:900});

@@ -1,0 +1,18 @@
+{
+  "limits": {
+    "timeoutMs": 15000,
+    "retries": 1,
+    "maxPages": 96,
+    "parallelPages": 4
+  },
+  "schedule": {
+    "time": "07:00",
+    "weeklyDay": "Monday",
+    "monthlyDay": 1
+  },
+  "gates": {
+    "productionDeployment": "approval_required",
+    "publication": "approval_required",
+    "sensitive": "approval_required"
+  }
+}

@@ -1,0 +1,63 @@
+[
+  {
+    "id": "search-console-read-access",
+    "skill": "technical-seo",
+    "summary": "Recheck the verified Search Console property when reports finish processing and establish read-only API access",
+    "state": "blocked",
+    "business": 4,
+    "technical": 4,
+    "customer": 2,
+    "evidence": 4,
+    "effort": 2,
+    "risk": 2
+  },
+  {
+    "id": "validate-analytics-permissions",
+    "skill": "growth-analytics",
+    "summary": "Confirm owner-approved GA4 measurement and an aggregate read boundary",
+    "state": "blocked",
+    "business": 5,
+    "technical": 4,
+    "customer": 3,
+    "evidence": 4,
+    "effort": 3,
+    "risk": 3
+  },
+  {
+    "id": "connect-blen-social-profile",
+    "skill": "social-media",
+    "summary": "Identify an authorized blen. workspace and a LinkedIn organization page",
+    "state": "blocked",
+    "business": 4,
+    "technical": 2,
+    "customer": 3,
+    "evidence": 4,
+    "effort": 2,
+    "risk": 2
+  },
+  {
+    "id": "synthetic-excel-demonstration",
+    "skill": "content-studio",
+    "summary": "Record the existing fictional Excel reporting scenario and verify its numbers against the app",
+    "state": "pending",
+    "business": 4,
+    "technical": 2,
+    "customer": 5,
+    "evidence": 4,
+    "effort": 2,
+    "risk": 1
+  },
+  {
+    "id": "draft-led-linkedin-pilot",
+    "skill": "campaign-management",
+    "campaignId": "raport-excel-recurent",
+    "summary": "Prepare the initial LinkedIn draft and verify its service page and inquiry CTA",
+    "state": "pending",
+    "business": 4,
+    "technical": 2,
+    "customer": 4,
+    "evidence": 4,
+    "effort": 2,
+    "risk": 1
+  }
+]

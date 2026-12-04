@@ -1,0 +1,27 @@
+{
+  "id": "example",
+  "name": "Example",
+  "site": "https://example.com",
+  "repository": "example/site",
+  "productionBranch": "main",
+  "timezone": "Europe/Bucharest",
+  "language": "ro-RO",
+  "market": "Romania",
+  "startRedirect": null,
+  "publicPaths": [
+    "/"
+  ],
+  "keyPages": [
+    "/"
+  ],
+  "extraPages": [],
+  "inquiryPaths": [],
+  "indexing": true,
+  "integrations": {
+    "github": "blocked",
+    "searchConsole": "blocked",
+    "ga4": "blocked",
+    "metricool": "blocked",
+    "fieldPerformance": "blocked"
+  }
+}
