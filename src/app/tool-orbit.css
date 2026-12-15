@@ -1,10 +1,10 @@
 .orbit-heading {display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 .orbit-heading h2 {margin:0}
 .orbit-toggle {display:inline-flex;align-items:center;gap:.45rem;background:transparent;color:var(--ink);border:1px solid var(--control-border);border-radius:2rem;padding:.65rem 1rem;font:inherit;cursor:pointer}
-.orbit-stage {--radius:34cqi;--lift:4rem;--width:clamp(7.5rem,24cqi,16rem);container-type:inline-size;position:relative;isolation:isolate;list-style:none;padding:0;margin:1.75rem 0 0;height:20rem;border-block:1px solid var(--line);background:radial-gradient(ellipse at 50% 62%,#dce4f37a,transparent 65%)}
-.orbit-stage::before {content:"";position:absolute;inset:30% 11%;border:1px solid #8794a73b;border-radius:50%;pointer-events:none}
+.orbit-stage {--radius:34cqi;--lift:4rem;--width:clamp(7.5rem,24cqi,16rem);container-type:inline-size;position:relative;isolation:isolate;list-style:none;padding:0;margin:1.75rem 0 0;height:20rem;border-block:1px solid var(--line);background:radial-gradient(ellipse at 50% 62%,#782ab661,transparent 65%)}
+.orbit-stage::before {content:"";position:absolute;inset:30% 11%;border:1px solid #d5a5fc41;border-radius:50%;pointer-events:none}
 .orbit-stage li {position:absolute;left:50%;top:50%;width:var(--width);animation:tool-loop 32s linear infinite both;animation-delay:var(--delay)}
-.orbit-card {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;min-height:7.6rem;padding:.8rem;text-align:center;text-decoration:none;background:#fffdf9ed;color:var(--ink);border:1px solid var(--line);border-radius:var(--panel-radius);box-shadow:0 12px 32px #263c4d12;font-weight:700;line-height:1.15}
+.orbit-card {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;min-height:7.6rem;padding:.8rem;text-align:center;text-decoration:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--panel-radius);box-shadow:0 12px 32px #263c4d12;font-weight:700;line-height:1.15}
 .orbit-card img {width:clamp(2rem,4.6cqi,3.8rem);height:clamp(2rem,4.6cqi,3.8rem);object-fit:contain}
 .orbit-card:hover,.orbit-card:focus-visible {border-color:var(--blue);color:var(--blue)}
 .orbit-stage[data-paused="true"] li,.orbit-stage:focus-within li {animation-play-state:paused}

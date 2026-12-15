@@ -1,32 +1,39 @@
-/* Liquid Glass design tokens. Legacy variables are mapped to keep the existing application states. */
+/* Pulse. Keep the existing component token names for marketing and workspace screens. */
 :root {
-  --bg: #f4f2ed;
-  --ink: #1b2528;
+  color-scheme: dark;
+  --bg: #0e081d;
+  --ink: #fffcff;
   --text: var(--ink);
-  --muted: #526164;
-  --line: #d2d8d3;
-  --control-border: #778580;
-  --blue: #3154df;
-  --blue-hover: #2443bd;
-  --blue-soft: #e5eaff;
+  --muted: #d0c6e0;
+  --line: #453655;
+  --control-border: #9682ae;
+  --blue: #ff94c5;
+  --blue-hover: #ffc687;
+  --blue-soft: #42224c;
+  --action: #ffab61;
+  --on-action: #240c26;
+  --pink: #ff3d8d;
   --accent: var(--blue);
-  --accent-gradient: var(--blue);
+  --accent-gradient: var(--action);
   --border-active: var(--blue);
-  --surface-soft: #eef1ec;
-  --surface-input: #fff;
-  --surface-glass: #fffdf8;
-  --lilac: var(--blue-soft);
-  --deep: #173c38;
-  --inverse-muted: #bccfc8;
-  --mint: #dcebe3;
-  --apricot: #f2d2b8;
-  --success: #23674e;
-  --success-bg: #e3f1e9;
-  --warning: #80520d;
-  --warning-bg: #fff0cf;
-  --danger: #b33432;
-  --danger-bg: #fce9e7;
-  --shadow: #1b25281f;
+  --surface: #20152e;
+  --surface-soft: #2e2043;
+  --surface-input: #150e24;
+  --surface-glass: #1b1229;
+  --panel: var(--surface);
+  --grid: #bd94ef30;
+  --lilac: #382256;
+  --deep: #36194b;
+  --inverse-muted: #ecdaf9;
+  --mint: #28204e;
+  --apricot: #452035;
+  --success: #89efcb;
+  --success-bg: #163337;
+  --warning: #ffd589;
+  --warning-bg: #432b20;
+  --danger: #ff9aab;
+  --danger-bg: #48182e;
+  --shadow: #06020f66;
   --wrap: 1280px;
   --page-pad: clamp(20px, 4vw, 48px);
   --section-gap: clamp(64px, 8vw, 112px);
@@ -50,7 +57,7 @@ button,a,input,select,textarea,summary {scroll-margin-block:16px}
 :focus-visible {outline:3px solid var(--blue-hover)!important;outline-offset:3px}
 .button,.icon-button {min-height:44px;border-radius:var(--control-radius);transition:background var(--fast),border-color var(--fast),color var(--fast)}
 .button:hover:not(:disabled) {transform:none}
-.button-primary {background:var(--blue);color:#fff;border-color:var(--blue);box-shadow:none}
+.button-primary {background:var(--action);color:var(--on-action);border-color:var(--action);box-shadow:none}
 .button-primary:hover:not(:disabled) {background:var(--blue-hover);border-color:var(--blue-hover);box-shadow:none}
 .button-secondary,.button-quiet,.icon-button {background:var(--surface);border-color:var(--control-border)}
 input:not([type=checkbox],[type=radio],[type=hidden]),textarea,select {min-height:44px;border-color:var(--control-border);border-radius:var(--control-radius);font-size:1rem;color:var(--ink)}
@@ -65,7 +72,7 @@ table,.mono {font-variant-numeric:tabular-nums}
 .text-link {display:inline-flex;align-items:center;gap:7px;min-height:44px;text-align:start}
 .text-link:hover,.audit-link:hover {color:var(--ink)}
 
-.blen-topbar {background:var(--surface-glass);padding:8px 0;border-bottom:1px solid var(--control-border);z-index:30}
+.blen-topbar {background:var(--surface-glass);padding:8px 0;border-bottom:1px solid var(--line);z-index:30}
 .nav-content {padding:0;min-height:56px;border:0;border-radius:0;gap:20px}
 .brand {line-height:1;flex:none;min-height:44px}
 .brand img {width:90px;height:auto}
@@ -112,7 +119,7 @@ table,.mono {font-variant-numeric:tabular-nums}
 .service-artifact[data-layout="1"] {background:var(--apricot);border-radius:6px 16px 16px 6px;border-left:3px solid var(--ink)}
 .service-artifact[data-layout="2"] {background:var(--surface);border:1px solid var(--line)}
 .service-artifact ul {list-style:none;margin:0;padding:0}
-.service-artifact li {padding:5px 0;border-top:1px solid #1b252833;font-size:.875rem}
+.service-artifact li {padding:5px 0;border-top:1px solid var(--line);font-size:.875rem}
 .service-artifact[data-layout="2"] ul {font-family:ui-monospace,monospace}
 .methodology-grid {list-style:none;padding:0;margin:0;max-width:1050px}
 .methodology-grid li {display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,1fr);gap:16px;border-bottom:1px solid var(--line);padding:20px 0}
@@ -138,7 +145,7 @@ table,.mono {font-variant-numeric:tabular-nums}
 .record-reference {border:1px solid var(--control-border);width:fit-content;border-radius:5px;padding:4px 7px}
 .record-kind {color:var(--muted);font-size:.875rem}
 .request-record h3 {font-family:Bricolage,Instrument,sans-serif;font-size:clamp(1.35rem,3vw,2.5rem);margin-top:3px}
-.request-inspection {width:min(100%,360px);border-radius:var(--glass-radius);border:1px solid var(--control-border);background:#fffdf8;padding:7px;flex-shrink:0}
+.request-inspection {width:min(100%,360px);border-radius:var(--glass-radius);border:1px solid var(--control-border);background:var(--surface);padding:7px;flex-shrink:0}
 .request-inspection dl {padding:12px;border-radius:calc(var(--glass-radius) - 7px);background:var(--surface);gap:7px}
 .request-inspection dt {color:var(--blue-hover)}
 .request-controls {display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px}
@@ -148,8 +155,8 @@ table,.mono {font-variant-numeric:tabular-nums}
 .example-set article {padding:clamp(18px,3vw,30px);min-width:0}
 .example-set h3 {margin:10px 0 7px;font-size:clamp(1.25rem,2.65vw,2rem)}
 .example-set article p {color:var(--muted)}
-.example-feature {grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);align-items:start;gap:25px;background:var(--deep);color:var(--bg);border-radius:var(--panel-radius)}
-.example-feature p,.example-feature .text-link {color:var(--bg)!important}
+.example-feature {grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);align-items:start;gap:25px;background:var(--deep);color:var(--ink);border-radius:var(--panel-radius)}
+.example-feature p,.example-feature .text-link {color:var(--ink)!important}
 .example-feature dt {color:var(--inverse-muted)}
 .example-article {background:var(--surface);border-top:3px solid var(--control-border)}
 .example-article dl {border-top:1px solid var(--line);padding-top:10px}
@@ -161,16 +168,16 @@ table,.mono {font-variant-numeric:tabular-nums}
 .explore-excerpt {background:var(--surface);border:1px solid var(--line);padding:18px;border-radius:var(--panel-radius)}
 .explore-excerpt h3 {margin:10px 0 6px}
 .excerpt-result {margin-top:7px;border-top:1px solid var(--line);padding-top:7px}
-.final-cta {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:24px;background:var(--deep);color:var(--bg);border-radius:22px;padding:clamp(22px,5vw,60px);margin-top:var(--section-gap)}
+.final-cta {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:24px;background:var(--deep);color:var(--ink);border-radius:22px;padding:clamp(22px,5vw,60px);margin-top:var(--section-gap)}
 .final-cta p {margin-top:8px;color:var(--inverse-muted)}
-.final-cta .button-primary,.final-cta .button-primary:hover {background:var(--bg);color:var(--deep);border-color:var(--bg)}
-.final-cta .text-link {color:var(--bg)}
+.final-cta .button-primary,.final-cta .button-primary:hover {background:var(--action);color:var(--on-action);border-color:var(--action)}
+.final-cta .text-link {color:var(--ink)}
 .close-actions {display:grid;gap:4px;justify-items:start}
 .final-cta :focus-visible,.example-feature :focus-visible {outline-color:white!important}
 
 @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)) {
-  .blen-topbar:not(.app-topbar) {background:#fffdf8e0;-webkit-backdrop-filter:blur(18px) saturate(1.1);backdrop-filter:blur(18px) saturate(1.1);box-shadow:inset 0 1px white,0 8px 28px #1b252814}
-  .request-inspection {background:#fffdf8cc;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 1px 1px white,0 16px 40px var(--shadow)}
+  .blen-topbar:not(.app-topbar) {background:#10091ff2;-webkit-backdrop-filter:blur(18px) saturate(1.1);backdrop-filter:blur(18px) saturate(1.1);box-shadow:inset 0 1px #ffffff12,0 8px 28px #1b252814}
+  .request-inspection {background:#352246cc;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 1px 1px #ffffff24,0 16px 40px var(--shadow)}
 }
 @media (prefers-reduced-transparency:reduce) {
   .blen-topbar:not(.app-topbar),.request-inspection {background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none}
@@ -290,7 +297,7 @@ html[data-reduced-effects] .blen-topbar:not(.app-topbar),html[data-reduced-effec
 .builder-workspace {grid-template-columns:clamp(180px,17vw,240px) minmax(0,1fr) clamp(245px,22vw,320px)}
 .builder-side {background:var(--surface);padding:16px}
 .builder-side .tool-item {min-height:44px}
-.editor {background:#f2f5ef;position:relative;min-height:480px}
+.editor {background:var(--bg);position:relative;min-height:480px}
 .flow-node {background:var(--surface);border:1px solid var(--control-border)}
 .flow-node.selected {border-color:var(--blue);box-shadow:inset 3px 0 var(--blue),0 0 0 1px var(--blue)}
 .flow-node.invalid {border-color:var(--danger)}
@@ -366,7 +373,7 @@ html[data-reduced-effects] .blen-topbar:not(.app-topbar),html[data-reduced-effec
 .builder-workspace .tool-item {touch-action:manipulation}
 .react-flow__controls button {min-height:36px;min-width:36px}
 @supports(backdrop-filter:blur(1px)) {
-  .react-flow__controls {background:#ffffffeb;backdrop-filter:blur(8px);border:1px solid var(--control-border);border-radius:9px;overflow:hidden}
+  .react-flow__controls {background:var(--surface);backdrop-filter:blur(8px);border:1px solid var(--control-border);border-radius:9px;overflow:hidden}
 }
 @media (prefers-reduced-transparency:reduce) {
   .react-flow__controls {background:var(--surface);backdrop-filter:none}

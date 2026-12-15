@@ -5,6 +5,13 @@ test("the homepage illustration respects pause, visibility, and live motion pref
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/en");
   const stack = page.locator(".automation-stack");
+  const ribbon = stack.locator("canvas.pulse-ribbon");
+  const frame = () => ribbon.evaluate((canvas: HTMLCanvasElement) => {
+    const pixels = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
+    let sum = 0;
+    for (let i = 3; i < pixels.length; i += 28) sum += pixels[i];
+    return sum;
+  });
   const plate = stack.locator(".stack-top");
   const signal = stack.locator(".stack-signal").first();
   const state = () => stack.evaluate(element =>
@@ -14,8 +21,14 @@ test("the homepage illustration respects pause, visibility, and live motion pref
   await expect.poll(state).toBeGreaterThan(0);
   await expect(signal).toHaveCSS("animation-name", "stack-transfer");
   await expect(plate).toHaveCSS("animation-name", /stack-float/);
+  await expect.poll(frame).toBeGreaterThan(0);
+  const firstFrame = await frame();
+  await expect.poll(frame).not.toBe(firstFrame);
   await stack.getByRole("button", { name: "Pause illustration" }).click();
   await expect.poll(state).toBe(0);
+  const pausedFrame = await frame();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve)))));
+  expect(await frame()).toBe(pausedFrame);
   await stack.getByRole("button", { name: "Resume illustration" }).press("Enter");
   await expect.poll(state).toBeGreaterThan(0);
 

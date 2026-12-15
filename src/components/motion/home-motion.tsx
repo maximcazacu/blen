@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { PulseRibbon } from "./pulse-ribbon";
 import { Pause, Play } from "lucide-react";
 import { copy, type Locale } from "@/domain/catalog";
 import { usePresentationMotion } from "./use-presentation-motion";
@@ -13,8 +14,10 @@ export function StackMotion({ children, locale }: { children: ReactNode; locale:
     ? copy(locale, ["Resume illustration", "Reia ilustrația"])
     : copy(locale, ["Pause illustration", "Oprește ilustrația"]);
 
-  return <div ref={ref} className="automation-stack" data-running={active && !reduced && !paused}>
-    {children}
+  const running = active && !reduced && !paused;
+  return <div ref={ref} className="automation-stack" data-running={running}>
+    <PulseRibbon running={running} />
+    <div className="stack-art">{children}</div>
     {!reduced && <button type="button" className="stack-toggle" title={label} aria-label={label}
       onClick={() => setPaused(value => !value)}>
       {paused ? <Play size={16} aria-hidden /> : <Pause size={16} aria-hidden />}

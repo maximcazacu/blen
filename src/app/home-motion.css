@@ -16,27 +16,20 @@
 :lang(en) .blen-home .blen-opening h1 { font-size: clamp(2.25rem, 5.1vw, 4.5rem) }
 .opening-copy h1 span { display: block }
 .opening-copy h1 span + span { color: var(--blue) }
-.opening-copy .blen-tagline span { box-shadow: 0 0 0 5px #3154df14; margin-inline: 5px }
+.opening-copy .blen-tagline span { box-shadow: 0 0 0 5px #ff3d8d14; margin-inline: 5px }
 .blen-home .opening-copy .hero-description { max-width: 46ch; margin-bottom: 26px }
 .opening-copy .button-row { gap: 8px 22px }
-.opening-copy .button { min-height: 50px; padding-inline: 21px; font-size: 1rem; border-radius: 14px }
-.opening-copy .button-primary {
-  background: linear-gradient(165deg, #4465f5, #2346d6);
-  box-shadow: inset 0 1px 0 #ffffff42, 0 6px 16px #2749cd26;
-}
+.opening-copy .button { min-height: 50px; padding-inline: 21px; font-size: 1rem; border-radius: 100px }
+
 .opening-copy .text-link { color: var(--ink); text-decoration: none }
 .opening-copy .text-link svg { color: var(--blue) }
 .opening-links { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 6px }
-.opening-links .audit-link { color: var(--muted); text-decoration-color: #9ca6a7 }
+.opening-links .audit-link { color: var(--muted); text-decoration-color: var(--control-border) }
 .blen-home .opening-links .audit-link { margin: 0 }
 .opening-copy :is(.text-link,.audit-link):hover { color: var(--blue-hover) }
 
-.automation-stack {
-  position: relative;
-  background: radial-gradient(ellipse closest-side, #d2e1ff, transparent 100%);
-}
-.automation-stack > svg { display: block; width: 100%; height: auto }
-.stack-grid { opacity: .46; mask-image: radial-gradient(ellipse, black 44%, transparent 72%) }
+.automation-stack { position: static }
+.stack-art > svg { display: block; width: 100%; height: auto }
 .stack-window { fill-opacity: .84 }
 html[data-reduced-effects] .stack-window { fill-opacity: 1 }
 @media (prefers-reduced-transparency: reduce) {
@@ -51,7 +44,7 @@ html[data-reduced-effects] .stack-window { fill-opacity: 1 }
   display: grid;
   place-items: center;
   border-radius: 50%;
-  border: 1px solid #b5c1c6;
+  border: 1px solid var(--control-border);
   background: var(--surface-glass);
   color: var(--muted);
 }
@@ -59,23 +52,17 @@ html[data-reduced-effects] .stack-window { fill-opacity: 1 }
 
 .blen-home .request-top { margin-bottom: 20px }
 .blen-home .request-board {
-  background: linear-gradient(125deg, #e1ece6, #e0e9fb 75%, #d7e2fc);
-  border-color: #cad7df;
+  background: linear-gradient(125deg, var(--mint), var(--surface) 60%, var(--apricot));
+  border-color: var(--line);
   border-radius: 26px;
 }
 .blen-home .request-track { margin-bottom: 18px; --selection-radius: 14px }
 .blen-home .request-track button { padding-bottom: 9px }
-.blen-home .request-paper { box-shadow: 0 8px 26px #2138600a; border-color: #d3dee6 }
-.blen-home .request-inspection { border-color: #acbbcf }
+.blen-home .request-paper { box-shadow: 0 8px 26px #2138600a; border-color: var(--line) }
+.blen-home .request-inspection { border-color: var(--control-border) }
 .blen-home .request-controls { margin-top: 18px }
 .blen-home .request-junction { transition: box-shadow .35s, background .35s }
-.blen-home [aria-pressed="true"] .request-junction { box-shadow: 0 0 0 4px #3154df1a }
-.blen-home .implementation-offer:nth-child(2) .implementation-offer-header {
-  background: linear-gradient(150deg, var(--mint), var(--surface-glass));
-}
-.blen-home .implementation-offer:nth-child(3) .implementation-offer-header {
-  background: linear-gradient(150deg, #f8e1cf, var(--surface-glass));
-}
+.blen-home [aria-pressed="true"] .request-junction { box-shadow: 0 0 0 4px #ff94c522 }
 .blen-home .method-index, .blen-home .service-number {
   display: grid;
   place-items: center;
@@ -116,7 +103,7 @@ html[data-reduced-effects] .stack-window { fill-opacity: 1 }
   }
 }
 @media (hover: hover) {
-  .blen-home .implementation-offer:hover { box-shadow: 0 16px 42px #20387116; border-color: #adbfe3 }
+  .blen-home .implementation-offer:hover { box-shadow: 0 16px 42px #9023ee29; border-color: var(--blue) }
 }
 @keyframes opening-rise {
   from { opacity: .2; transform: translateY(20px) }

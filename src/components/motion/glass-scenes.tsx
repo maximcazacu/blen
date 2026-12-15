@@ -17,8 +17,8 @@ function Report() {
     {[20, 38, 58].map((height, i) => <g key={height} transform={`translate(${(i - 1) * 21} ${(1 - i) * 11})`}>
       <g className="report-column" style={{ animationDelay: `${.25 + .13 * i}s` }}>
         <path d={`M-9 0 v-${height} l9 5 v${height}Z`} fill="url(#stack-cobalt)" />
-        <path d={`M0 5 v-${height} l9 -5 v${height}Z`} fill="#2645c5" />
-        <path d={`M-9 -${height} l9 -5 9 5 -9 5Z`} fill="#8bbfff" stroke="#e0eeff" />
+        <path d={`M0 5 v-${height} l9 -5 v${height}Z`} fill="#651899" />
+        <path d={`M-9 -${height} l9 -5 9 5 -9 5Z`} fill="#ff9bcf" stroke="#e0eeff" />
       </g>
     </g>)}
   </>;
@@ -31,7 +31,7 @@ function Handoff() {
     <g className="handoff-envelope">
       <g transform="translate(-34 -45) skewY(22)">
         <rect x="-20" width="40" height="28" rx="5" fill="#d0e7ff" stroke="#6b99da" />
-        <Mail x="-20" y="-6" width="40" height="40" color="#3154df" />
+        <Mail x="-20" y="-6" width="40" height="40" color="#5718ed" />
       </g>
     </g>
     <g className="handoff-check">
@@ -45,10 +45,10 @@ function Answer() {
   return <>
     <g className="reply-back">
       <path d="M-34 -58q0 -9 9 -9h54q9 0 9 9v22q0 9 -9 9h-47l-16 10Z" fill="url(#stack-glass)" stroke="#9bb6ec" />
-      <path d="M-22 -55h45m-45 10H4" stroke="#7193e8" strokeWidth="4" strokeLinecap="round" />
+      <path d="M-22 -55h45m-45 10H4" stroke="#ab51d9" strokeWidth="4" strokeLinecap="round" />
     </g>
     <g className="reply-front">
-      <path d="M-13 -32q0 -10 10 -10h42q10 0 10 10V6L36 -4H-3q-10 0 -10 -10Z" fill="url(#stack-cobalt)" stroke="#2246d0" />
+      <path d="M-13 -32q0 -10 10 -10h42q10 0 10 10V6L36 -4H-3q-10 0 -10 -10Z" fill="url(#stack-cobalt)" stroke="#79168b" />
       {[5, 18, 31].map(x => <circle key={x} cx={x} cy="-23" r="3.5" fill="white" />)}
     </g>
   </>;
@@ -59,7 +59,7 @@ export function OfferScene({ index }: { index: number }) {
     <g transform="translate(150 86)">
       <g stroke="#93a9ce" fill="none">
         <path d="M-129 20l39 -20 38 20 M58 16l42 -22 31 16 M-85 39l26 14 33 -17 M47 36l34 18 45 -23" />
-        <path className="glass-signal" pathLength="100" d="M-129 20l39 -20 38 20H51l49 -26 31 16" stroke="#345af6" strokeWidth="3" strokeLinecap="round" />
+        <path className="glass-signal" pathLength="100" d="M-129 20l39 -20 38 20H51l49 -26 31 16" stroke="#ffab61" strokeWidth="3" strokeLinecap="round" />
       </g>
       <ellipse cx="0" cy="33" rx="55" ry="15" fill="#173986" opacity=".22" filter="url(#stack-shadow)" />
       <g transform="translate(0 10)"><Platform blue /></g>
@@ -86,7 +86,7 @@ export function ExampleJourney({ index }: { index: number }) {
         <g transform="scale(.53)"><Platform blue={i === 2} /></g>
         <rect x="-20" y="-44" width="40" height="40" rx="12" fill="url(#stack-edge)" stroke="#99b2ee" />
         <rect x="-20" y="-47" width="40" height="40" rx="12" fill="url(#stack-glass)" stroke="white" />
-        <Icon x="-13" y="-40" width="26" height="26" color="#264bd6" strokeWidth="2" />
+        <Icon x="-13" y="-40" width="26" height="26" color="#5718ed" strokeWidth="2" />
       </g>
     </g>)}
   </svg>;

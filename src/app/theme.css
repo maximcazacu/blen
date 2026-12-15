@@ -29,12 +29,12 @@
   --danger-bg: #FBE9EE;
   --wrap: 1260px;
 }
-[data-tone="violet"]{--tone:#5943b4;--tone-surface:#ede5ff;--tone-edge:#cbb9f5}
-[data-tone="teal"]{--tone:#0d6d61;--tone-surface:#d9f4ed;--tone-edge:#9fd8ca}
-[data-tone="blue"]{--tone:#225fb4;--tone-surface:#e0edff;--tone-edge:#a8caf5}
-[data-tone="green"]{--tone:#116545;--tone-surface:#daf3e4;--tone-edge:#a0d9b9}
-[data-tone="pink"]{--tone:#9b2f58;--tone-surface:#ffe4ed;--tone-edge:#efb2c8}
-[data-tone="amber"]{--tone:#8c5019;--tone-surface:#fff0d9;--tone-edge:#efc88f}
+[data-tone="violet"]{--tone:#d6b2ff;--tone-surface:#362153;--tone-edge:#72509b}
+[data-tone="teal"]{--tone:#86ecde;--tone-surface:#13343b;--tone-edge:#428579}
+[data-tone="blue"]{--tone:#bcc5ff;--tone-surface:#262654;--tone-edge:#6063b2}
+[data-tone="green"]{--tone:#89efcb;--tone-surface:#193436;--tone-edge:#418663}
+[data-tone="pink"]{--tone:#ffb6da;--tone-surface:#492038;--tone-edge:#9b4773}
+[data-tone="amber"]{--tone:#ffcf91;--tone-surface:#402623;--tone-edge:#aa6740}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:100px}
 body{margin:0;background:var(--ink);color:var(--text);font-family:Instrument,system-ui,sans-serif;font-size:16px;min-width:0}
@@ -135,7 +135,7 @@ svg{flex-shrink:0}
 .tool-icon img{object-fit:contain;padding:8px}
 .ops-banner{display:flex;align-items:center;justify-content:space-between;gap:25px;padding:clamp(24px,5vw,58px);background:radial-gradient(ellipse at 92% 20%,var(--lilac),transparent 65%),var(--surface)}
 .ops-banner h2{margin:12px 0}.ops-banner p:last-child{color:var(--muted);max-width:52ch}
-.excel-example{border-color:var(--tone-edge);background:radial-gradient(ellipse at 95% 100%,#c1ecd5,transparent 70%),linear-gradient(125deg,var(--tone-surface),#f9fffc)}
+.excel-example{border-color:var(--tone-edge);background:radial-gradient(ellipse at 95% 100%,var(--tone-surface),transparent 70%),linear-gradient(125deg,var(--tone-surface),var(--surface))}
 .excel-example h2,.excel-example .eyebrow{color:var(--tone)}
 .example-label{display:flex;align-items:center;gap:12px}
 .example-label .tool-icon{width:44px;height:44px;border-radius:11px}

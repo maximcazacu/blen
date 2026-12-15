@@ -15,7 +15,7 @@ test("blen. systems diagram, retained workflow motion and reduced-motion support
   await expect(system.getByRole("status")).toContainText("operations lead");
   await review.click();
   await expect(system.getByRole("status")).toContainText("decision history");
-  await expect(page.locator("body")).toHaveCSS("color","rgb(27, 37, 40)");
+  await expect(page.locator("body")).toHaveCSS("color","rgb(255, 252, 255)");
   const effects=page.getByRole("button",{name:"Reduce transparency"});
   await effects.click();
   await expect(page.locator(".request-inspection")).toHaveCSS("backdrop-filter","none");
@@ -63,7 +63,7 @@ test("blen. systems diagram, retained workflow motion and reduced-motion support
   await page.screenshot({ path: info.outputPath("blen-advisory-mobile.png") });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/ro/builder");
-  await expect(page.getByRole("button", { name: "Curățare date Excel", exact: true })).toHaveCSS("color", "rgb(27, 37, 40)");
+  await expect(page.getByRole("button", { name: "Curățare date Excel", exact: true })).toHaveCSS("color", "rgb(255, 252, 255)");
   await expect(page.locator(".react-flow__node")).toHaveCount(5);
   await expect(page.locator(".react-flow__node").first()).toBeVisible();
   await page.screenshot({ path: info.outputPath("blen-builder-desktop.png") });

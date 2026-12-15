@@ -8,7 +8,7 @@
 }
 .offer-scene { margin-block: -10px 4px; overflow: visible }
 .example-journey { margin-block: 16px; color: var(--blue); overflow: visible }
-.example-feature .example-journey { color: #a4e7da }
+.example-feature .example-journey { color: var(--action) }
 .glass-signal { stroke-dasharray: 6 94; stroke-dashoffset: -92 }
 .blen-home .example-article { border-top: 1px solid var(--line); border-radius: var(--panel-radius) }
 .blen-home .example-article dl { margin-top: 14px }
@@ -20,14 +20,14 @@
   place-items: center;
   width: 42px;
   height: 42px;
-  background: linear-gradient(155deg, #6e95ff, var(--blue) 70%);
+  background: linear-gradient(155deg, #fe408b, #7413c9 80%);
   background-color: var(--blue);
   color: white;
   border-radius: 13px;
-  box-shadow: inset 0 1px 2px #ffffff80, 0 4px 0 #203cbd, 0 8px 15px #1f44cc30;
+  box-shadow: inset 0 1px 2px #ffffff80, 0 4px 0 #581287, 0 8px 15px #951d9930;
 }
 .request-board[data-stage="3"] .record-symbol { background: #16735a; box-shadow: 0 4px 0 var(--deep) }
-.explore-items { --selection-radius: 14px; --selection-edge: inset 3px 0 var(--blue), inset 0 0 0 1px #3856d833 }
+.explore-items { --selection-radius: 14px; --selection-edge: inset 3px 0 var(--blue), inset 0 0 0 1px #ff94c533 }
 .explore-items button { border-radius: var(--selection-radius); border-color: transparent; padding: 16px }
 .explore-items[data-fluid-ready] > button[aria-pressed="true"] { background: transparent; box-shadow: none }
 .explore-items button[aria-pressed="true"] strong { color: var(--blue-hover) }
@@ -43,10 +43,10 @@
   left: 15px;
   height: calc(100% - 31px);
   width: 2px;
-  background: linear-gradient(var(--blue), #c7d4ff);
+  background: linear-gradient(var(--blue), var(--lilac));
   transform-origin: top;
 }
-.blen-home .method-index { position: relative; color: white; background: var(--blue) }
+.blen-home .method-index { position: relative; color: var(--on-action); background: var(--action) }
 .blen-home .service-artifact li { display: flex; align-items: baseline; gap: 10px }
 .blen-home .service-artifact li::before {
   content: "";
@@ -66,7 +66,7 @@
   right: 0;
   bottom: 0;
   z-index: -1;
-  stroke: #8cdfcc;
+  stroke: var(--blue);
   opacity: .16;
   mask-image: linear-gradient(90deg, transparent, black 62%);
 }
@@ -100,7 +100,7 @@
       position: absolute;
       inset: auto 0 -1px;
       height: 3px;
-      background: linear-gradient(90deg, #3154df, #7a9cff);
+      background: linear-gradient(90deg, #922bff, var(--pink), var(--action));
       transform-origin: left;
       animation: blen-draw-x linear both;
       animation-timeline: scroll(root block);
@@ -183,12 +183,12 @@
   body:has(.blen-home) :is(.button, .stack-toggle, .orbit-toggle, .mobile-menu):active { scale: .96 }
   @media (hover: hover) and (pointer: fine) {
     body:has(.blen-home) :is(.button, .orbit-toggle, .stack-toggle, .brand img, .audit-link, .locale):hover { translate: 0 -2px }
-    body:has(.blen-home) .button-primary:hover { box-shadow: 0 8px 24px #204ac82b }
+    body:has(.blen-home) .button-primary:hover { box-shadow: 0 8px 24px #ffab6138 }
     body:has(.blen-home) .footer-group :is(a,button):hover, .blen-home .explore-items button:hover strong { translate: 4px 0 }
     .blen-home .text-link:hover svg { translate: 3px -3px }
     .blen-home .opening-copy .text-link:hover svg { translate: 0 4px }
     .blen-home .service-row:hover .service-artifact, .blen-home .example-set article:hover,
-    .blen-home .implementation-offer:hover { translate: 0 -5px; box-shadow: 0 14px 36px #19368618 }
+    .blen-home .implementation-offer:hover { translate: 0 -5px; box-shadow: 0 14px 36px #9e39c626 }
     .blen-home .implementation-offer:hover .offer-platform, .blen-home .example-set article:hover .journey-step { translate: 0 -7px }
     .blen-home .implementation-offer:hover .report-column,
     .blen-home .implementation-offer:hover .handoff-envelope,
@@ -196,7 +196,7 @@
     .blen-home .implementation-offer:hover .reply-front { translate: 0 -5px }
     .blen-home .service-row:hover .service-number, .blen-home .methodology-grid li:hover .method-index,
     .blen-home .request-track button:hover .request-junction, .blen-home .orbit-card:hover img { scale: 1.13 }
-    .blen-home .service-row:hover .service-number, .blen-home .methodology-grid li:hover .method-index { box-shadow: 0 0 0 5px #3154df18 }
+    .blen-home .service-row:hover .service-number, .blen-home .methodology-grid li:hover .method-index { box-shadow: 0 0 0 5px #ff68bd18 }
   }
   .report-column,.handoff-envelope,.handoff-check,.reply-front { transition: translate .5s var(--motion-ease) }
   .offer-platform > g:nth-of-type(2) .report-column,.handoff-check { transition-delay: .08s }
@@ -215,6 +215,6 @@
 @keyframes blen-wave { from { stroke-dashoffset: 1 } }
 @keyframes blen-drift { from { translate: 0 9px } to { translate: 0 -9px } }
 @keyframes blen-beacon {
-  from { box-shadow: 0 0 0 0 #3154df73 }
-  to { box-shadow: 0 0 0 9px #3154df00 }
+  from { box-shadow: 0 0 0 0 #ff68bd73 }
+  to { box-shadow: 0 0 0 9px #ff68bd00 }
 }
