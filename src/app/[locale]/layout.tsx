@@ -9,7 +9,9 @@ import { provider, salUrl } from "@/components/legal";
 import "../theme.css";
 import "../motion.css";
 import "../blen.css";
+import "../selection-motion.css";
 import "../tool-orbit.css";
+import "../home-motion.css";
 
 export const dynamic = "force-dynamic";
 

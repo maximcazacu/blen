@@ -49,7 +49,9 @@ export function ImplementationOffers({ locale, slug }: { locale: Locale; slug?: 
   const amount = new Intl.NumberFormat(locale === "ro" ? "ro-RO" : "en-GB", {useGrouping:"always"});
   return <section className="editorial-section implementation-pricing" id="pricing" aria-labelledby="pricing-title">
     <div className="editorial-heading">
-      <h2 id="pricing-title">{t("Implementation prices", "Prețuri de implementare")}</h2>
+      <h2 id="pricing-title">{slug
+        ? t("How much does an implementation cost?", "Cât costă implementarea?")
+        : t("Implementation prices", "Prețuri de implementare")}</h2>
       <p>{t("See what you get and what shapes your quote.", "Vezi ce primești și de ce depinde oferta ta.")}</p>
     </div>
     <div className="implementation-pricing-grid" data-single={Boolean(slug)}>

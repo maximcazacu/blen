@@ -7,10 +7,11 @@ import { usePathname } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, ChevronDown, Globe2, Menu, X } from "lucide-react";
 import { copy, type Locale } from "@/domain/catalog";
 import { opsName } from "@/domain/site-config";
+import { FluidIndicator } from "./motion/fluid-indicator";
 
 export function Logo({ locale }: { locale: Locale }) {
   return <Link href={`/${locale}`} className="brand" aria-label="blen.">
-    <Image src="/blen.svg" width={97} height={31} alt="" unoptimized />
+    <Image src="/blen.svg" width={97} height={31} alt="" loading="eager" unoptimized />
   </Link>;
 }
 
@@ -69,7 +70,8 @@ export function Navigation({ locale, preview }: { locale: Locale; preview: boole
       <Logo locale={locale} />
       {app?<Link href={`/${locale}`} className="app-back"><ArrowLeft size={16} aria-hidden/>{t("Main site","Site principal")}</Link>:<>
         <button ref={trigger} className="icon-button mobile-menu" aria-expanded={menu} aria-controls="main-nav" aria-label={t("Menu", "Meniu")} onClick={()=>{if(menu)close();else setMenu(true);}}>{menu?<X size={20}/>:<Menu size={20}/>}</button>
-        <nav id="main-nav" ref={nav} aria-label={t("Main","Principal")} className={menu?"open":""}>
+        <nav id="main-nav" ref={nav} aria-label={t("Main","Principal")} className={`fluid-selection fluid-header${menu?" open":""}`}>
+          <FluidIndicator activeSelector=":scope > a.active, :scope > details:has(a.active) > summary" />
           {navLink("services",t("Services","Servicii"))}
           {navLink("solutions",t("Solutions","Soluții"))}
           {navLink("how-it-works",t("How we work","Cum lucrăm"))}

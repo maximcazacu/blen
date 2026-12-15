@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BookOpen, ShieldQuestion } from "lucide-react";
 import { copy,type Locale,type Copy } from "@/domain/catalog";
+import { FluidIndicator } from "./motion/fluid-indicator";
 const scenarios:{id:string;title:Copy;answer:Copy;source?:Copy;excerpt?:Copy}[]=[
   {id:"factura",title:["How do I submit an invoice for approval?","Cum trimit o factură spre aprobare?"],
    answer:["Put the invoice in the approval folder, enter the vendor, amount and cost centre, then send it to the budget owner.","Adaugă factura în folderul de aprobare, completează furnizorul, suma și centrul de cost, apoi trimite cererea responsabilului de buget."],
@@ -21,8 +22,11 @@ export function CopilotDemo({locale,scenario}:{locale:Locale;scenario:unknown}) 
       <p className="eyebrow">{t("SCRIPTED AGENT DEMO","DEMO AGENT CU RĂSPUNSURI PREGĂTITE")}</p>
       <h2>{t("See how an answer uses a source.","Vezi cum un răspuns folosește o sursă.")}</h2>
       <p>{t("Choose an example to see a scripted response based on fictional documents.","Alege un exemplu pentru a vedea un răspuns pregătit pe baza unor documente fictive.")}</p>
-      <nav className="tabs" aria-label={t("Example questions","Întrebări exemplu")}>{scenarios.map(item=><Link scroll={false} key={item.id} aria-current={item.id===active.id?"page":undefined} href={`/${locale}/services/copilot-studio?scenariu=${item.id}`}>{copy(locale,item.title)}</Link>)}</nav>
-      <div className="stack" aria-live="polite"><span className="chip">{active.source?t("Source found","Sursă găsită"):t("Source unavailable","Sursă indisponibilă")}</span><p>{copy(locale,active.answer)}</p>
+      <nav className="tabs fluid-selection fluid-questions" aria-label={t("Example questions","Întrebări exemplu")}>
+        <FluidIndicator activeSelector=":scope > a[aria-current]" contentSelector=":scope > .copilot-answer" />
+        {scenarios.map(item=><Link scroll={false} key={item.id} aria-current={item.id===active.id?"page":undefined} href={`/${locale}/services/copilot-studio?scenariu=${item.id}`}>{copy(locale,item.title)}</Link>)}
+      </nav>
+      <div className="stack copilot-answer" aria-live="polite"><span className="chip">{active.source?t("Source found","Sursă găsită"):t("Source unavailable","Sursă indisponibilă")}</span><p>{copy(locale,active.answer)}</p>
         {active.source&&active.excerpt?<details><summary><BookOpen size={15} className="inline"/> {copy(locale,active.source)}</summary><p>{copy(locale,active.excerpt)}</p></details>:<ShieldQuestion size={22} aria-hidden/>}
       </div>
     </div>

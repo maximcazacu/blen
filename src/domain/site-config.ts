@@ -19,8 +19,7 @@ export function indexingEnabled() {
     Boolean(process.env.BLEN_SITE_URL) && siteOrigin().startsWith("https://");
 }
 
-export const publicPaths: readonly string[] = [
-  "", "/services", "/services/business-consulting", "/services/intelligent-automation", "/services/software-integrations",
-  "/services/copilot-studio", "/services/excel-automation", "/services/power-automate", "/services/n8n",
-  "/solutions", "/consulting", "/consulting/business-diagnostic", "/how-it-works", "/about", "/contact", "/faq",
-];
+export function languageUrls(path: string) {
+  const origin = siteOrigin();
+  return { en: origin + "/en" + path, ro: origin + "/ro" + path, "x-default": origin + "/ro" + path };
+}

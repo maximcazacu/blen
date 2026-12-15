@@ -1,8 +1,21 @@
 import type { Copy } from "./catalog";
+import { advisoryServices } from "./advisory.ts";
+import { serviceCopy } from "./advisory-copy.ts";
 
 type SearchCopy = {title: Copy; description: Copy};
 
+// Only reviewed marketing routes belong here. Metadata alone does not grant indexability.
+export const publicPaths: readonly string[] = [
+  "", "/services", "/services/business-consulting", "/services/intelligent-automation", "/services/software-integrations",
+  "/services/copilot-studio", "/services/excel-automation", "/services/power-automate", "/services/n8n",
+  "/solutions", "/consulting", "/consulting/business-diagnostic", "/how-it-works", "/about", "/contact", "/faq",
+  ...advisoryServices.map(slug => "/consulting/" + slug),
+];
+
 export const searchCopy: Readonly<Record<string, SearchCopy>> = {
+  ...Object.fromEntries(advisoryServices.map(slug => [
+    "/consulting/" + slug, { title: serviceCopy[slug].title, description: serviceCopy[slug].summary },
+  ])),
   "": {
     title: ["Workflow automation, Excel and AI agents", "Automatizări de procese, Excel și agenți AI"],
     description: ["Automate recurring Excel reports, approvals and document workflows. Explore project prices and AI assistants built with Copilot Studio.", "Automatizează rapoarte Excel, aprobări și fluxuri de documente. Vezi prețuri orientative și exemple de asistenți AI cu Copilot Studio."],
@@ -10,6 +23,26 @@ export const searchCopy: Readonly<Record<string, SearchCopy>> = {
   "/services": {
     title: ["Automation services and implementation prices", "Servicii de automatizare și prețuri"],
     description: ["Compare implementation prices for Excel reporting, request workflows and AI assistants. See what each project includes and request a written quote.", "Compară prețurile pentru raportare Excel, fluxuri de cereri și asistenți AI. Vezi ce include fiecare proiect și cere o ofertă scrisă."],
+  },
+  "/consulting": {
+    title: ["Process consulting and workflow design", "Consultanță pentru optimizarea proceselor"],
+    description: ["Explore six consulting services, from mapping bottlenecks to planning data integrations. Start with one workflow or try the five-step diagnostic.", "Alege ce vrei să îmbunătățești, de la aprobări blocate la integrarea datelor. Explorează cele șase servicii sau încearcă diagnosticul în cinci pași."],
+  },
+  "/consulting/business-diagnostic": {
+    title: ["Business process diagnostic in five steps", "Diagnostic de procese în cinci pași"],
+    description: ["Assess one recurring task in your browser. Review manual steps, duplicate entries and approval delays to see where automation could help.", "Evaluează în browser o activitate repetitivă. Identifică pașii manuali, datele introduse de două ori și întârzierile care pot fi reduse prin automatizare."],
+  },
+  "/services/business-consulting": {
+    title: ["Business consulting and process mapping", "Consultanță de business și cartografierea proceselor"],
+    description: ["See how a process map clarifies who approves requests, where delays begin and which problems to fix before investing in software.", "Vezi cum o hartă de proces clarifică cine aprobă cererile, unde apar întârzieri și ce merită schimbat înainte să investești în software."],
+  },
+  "/services/intelligent-automation": {
+    title: ["Document automation and AI assistants", "Automatizarea documentelor și asistenți AI"],
+    description: ["Classify documents, extract fields and route requests for human review. See where rules, AI agents and Microsoft 365 workflows can help.", "Clasifică documente, extrage date și trimite cazurile neclare la verificare. Vezi cum poți combina reguli, agenți AI și fluxuri Microsoft 365."],
+  },
+  "/services/software-integrations": {
+    title: ["Custom software and API integrations", "Software la comandă și integrări prin API"],
+    description: ["Connect databases and business apps through APIs. Explore internal portals and dashboards that show request status, owners and failed transfers.", "Conectează baze de date și aplicații prin API. Vezi cum poți urmări cereri, responsabili și transferuri eșuate într-un singur portal intern."],
   },
   "/services/excel-automation": {
     title: ["Excel reporting automation", "Automatizare Excel și raportare"],

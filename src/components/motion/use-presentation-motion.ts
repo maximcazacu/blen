@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export function usePresentationMotion<T extends HTMLElement>() {
+export function usePresentationMotion<T extends HTMLElement>(rootMargin = "0px") {
   const ref = useRef<T>(null);
   const [inView, setInView] = useState(false);
   const [reduced, setReduced] = useState(true);
@@ -19,7 +19,7 @@ export function usePresentationMotion<T extends HTMLElement>() {
 
     const element = ref.current;
     const observer = "IntersectionObserver" in window
-      ? new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.15 })
+      ? new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { rootMargin, threshold: 0.15 })
       : null;
     if (element && observer) observer.observe(element);
     else setInView(true);
@@ -29,7 +29,7 @@ export function usePresentationMotion<T extends HTMLElement>() {
       preference.removeEventListener("change", updatePreference);
       document.removeEventListener("visibilitychange", updateVisibility);
     };
-  }, []);
+  }, [rootMargin]);
 
   return { ref, reduced, active: inView && pageVisible };
 }

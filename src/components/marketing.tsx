@@ -8,6 +8,8 @@ import { ExampleSet, ExploreIndex } from "./examples";
 import { ImplementationOffers } from "./implementation-offers";
 import { ToolOrbit } from "./tool-orbit";
 import { SystemsVisual } from "./systems-visual";
+import { AutomationStack } from "./automation-stack";
+import { HomeMotion } from "./motion/home-motion";
 
 export function Intro({ tag, title, description, children }: { tag: string; title: string; description?: string; children?: React.ReactNode }) {
   return <section className="page-intro"><p className="eyebrow">{tag}</p><h1>{title}</h1>{description&&<p className="lede">{description}</p>}{children}</section>;
@@ -87,14 +89,19 @@ export function InquiryClose({locale}: {locale:Locale}) {
 
 export function Home({ locale }: { locale: Locale }) {
   const t = (en: string, ro: string) => copy(locale, [en, ro]);
-  return <div className="blen-home">
+  return <HomeMotion>
     <section className="blen-opening">
-      <p className="blen-tagline"><span aria-hidden />{copy(locale, tagline)}</p>
-      <h1>{t("Make work clearer. Build what helps.","Procese clare. Soluții utile.")}</h1>
-      <p className="hero-description">{t("We map how work happens, clarify who decides, and build the automation or software you need. For teams, independent professionals and individuals.","Înțelegem cum lucrezi, clarificăm cine decide și construim automatizarea sau aplicația de care ai nevoie. Pentru echipe, profesioniști independenți și persoane fizice.")}</p>
-      <div className="button-row"><Link className="button button-primary" href={`/${locale}/contact?engagement=implementation`}>{t("Discuss a project","Discută un proiect")}<ArrowRight size={17} aria-hidden /></Link><a className="text-link" href="#request-workflow">{t("See one workflow","Vezi un exemplu de flux")}<ArrowDown size={16} aria-hidden /></a></div>
-      <Link className="audit-link" href={`/${locale}/contact`}>{t("Start with a process audit","Începe cu un audit de proces")}</Link>
-      <Link className="audit-link" href="#pricing">{t("View prices","Vezi prețurile")}</Link>
+      <div className="opening-copy">
+        <p className="blen-tagline"><span aria-hidden />{copy(locale, tagline)}</p>
+        <h1><span>{t("Make work clearer.","Procese clare.")}</span>{" "}<span>{t("Build what helps.","Soluții utile.")}</span></h1>
+        <p className="hero-description">{t("We simplify approvals, automate Excel reports and build AI agents that answer questions from your documents. For teams, independent professionals and individuals.","Simplificăm aprobările, automatizăm rapoartele Excel și construim agenți AI care răspund pe baza documentelor tale. Pentru echipe, profesioniști independenți și persoane fizice.")}</p>
+        <div className="button-row"><Link className="button button-primary" href={`/${locale}/contact?engagement=implementation`}>{t("Discuss a project","Discută un proiect")}<ArrowRight size={17} aria-hidden /></Link><a className="text-link" href="#request-workflow">{t("See one workflow","Vezi exemplul")}<ArrowDown size={16} aria-hidden /></a></div>
+        <div className="opening-links">
+          <Link className="audit-link" href={`/${locale}/contact`}>{t("Start with a process audit","Începe cu un audit de proces")}</Link>
+          <Link className="audit-link" href="#pricing">{t("View prices","Vezi prețurile")}</Link>
+        </div>
+      </div>
+      <AutomationStack locale={locale} />
     </section>
     <SystemsVisual locale={locale}/>
     <ToolOrbit locale={locale}/>
@@ -116,5 +123,5 @@ export function Home({ locale }: { locale: Locale }) {
       <ExploreIndex locale={locale}/>
     </section>
     <InquiryClose locale={locale}/>
-  </div>;
+  </HomeMotion>;
 }

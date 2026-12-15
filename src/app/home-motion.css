@@ -1,0 +1,164 @@
+/* The opening stays in normal flow so the copy and links work before hydration. */
+.blen-home .blen-opening {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5%;
+  align-items: center;
+  padding-block: clamp(44px, 4.5vw, 72px) clamp(56px, 6vw, 92px);
+}
+.blen-home .blen-opening h1 {
+  margin-block: 20px;
+  max-width: none;
+  font-size: clamp(2.6rem, 6.35vw, 5.55rem);
+  line-height: 1.01;
+  letter-spacing: -.052em;
+}
+:lang(en) .blen-home .blen-opening h1 { font-size: clamp(2.25rem, 5.1vw, 4.5rem) }
+.opening-copy h1 span { display: block }
+.opening-copy h1 span + span { color: var(--blue) }
+.opening-copy .blen-tagline span { box-shadow: 0 0 0 5px #3154df14; margin-inline: 5px }
+.blen-home .opening-copy .hero-description { max-width: 46ch; margin-bottom: 26px }
+.opening-copy .button-row { gap: 8px 22px }
+.opening-copy .button { min-height: 50px; padding-inline: 21px; font-size: 1rem; border-radius: 14px }
+.opening-copy .button-primary {
+  background: linear-gradient(165deg, #4465f5, #2346d6);
+  box-shadow: inset 0 1px 0 #ffffff42, 0 6px 16px #2749cd26;
+}
+.opening-copy .text-link { color: var(--ink); text-decoration: none }
+.opening-copy .text-link svg { color: var(--blue) }
+.opening-links { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 6px }
+.opening-links .audit-link { color: var(--muted); text-decoration-color: #9ca6a7 }
+.blen-home .opening-links .audit-link { margin: 0 }
+.opening-copy :is(.text-link,.audit-link):hover { color: var(--blue-hover) }
+
+.automation-stack {
+  position: relative;
+  background: radial-gradient(ellipse closest-side, #d2e1ff, transparent 100%);
+}
+.automation-stack > svg { display: block; width: 100%; height: auto }
+.stack-grid { opacity: .46; mask-image: radial-gradient(ellipse, black 44%, transparent 72%) }
+.stack-window { fill-opacity: .84 }
+html[data-reduced-effects] .stack-window { fill-opacity: 1 }
+@media (prefers-reduced-transparency: reduce) {
+  .stack-window { fill-opacity: 1 }
+}
+.stack-toggle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #b5c1c6;
+  background: var(--surface-glass);
+  color: var(--muted);
+}
+.stack-toggle:hover { color: var(--blue); border-color: currentColor }
+
+.blen-home .request-top { margin-bottom: 20px }
+.blen-home .request-board {
+  background: linear-gradient(125deg, #e1ece6, #e0e9fb 75%, #d7e2fc);
+  border-color: #cad7df;
+  border-radius: 26px;
+}
+.blen-home .request-track { margin-bottom: 18px; --selection-radius: 14px }
+.blen-home .request-track button { padding-bottom: 9px }
+.blen-home .request-paper { box-shadow: 0 8px 26px #2138600a; border-color: #d3dee6 }
+.blen-home .request-inspection { border-color: #acbbcf }
+.blen-home .request-controls { margin-top: 18px }
+.blen-home .request-junction { transition: box-shadow .35s, background .35s }
+.blen-home [aria-pressed="true"] .request-junction { box-shadow: 0 0 0 4px #3154df1a }
+.blen-home .implementation-offer:nth-child(2) .implementation-offer-header {
+  background: linear-gradient(150deg, var(--mint), var(--surface-glass));
+}
+.blen-home .implementation-offer:nth-child(3) .implementation-offer-header {
+  background: linear-gradient(150deg, #f8e1cf, var(--surface-glass));
+}
+.blen-home .method-index, .blen-home .service-number {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--blue-soft);
+  letter-spacing: normal;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .opening-copy h1 span, .opening-copy > :is(.hero-description,.button-row,.opening-links) {
+    animation: opening-rise .72s var(--motion-ease) backwards;
+  }
+  .opening-copy h1 span + span { animation-delay: .1s }
+  .opening-copy .hero-description { animation-delay: .16s }
+  .opening-copy .button-row { animation-delay: .22s }
+  .opening-copy .opening-links { animation-delay: .26s }
+  .stack-top, .stack-mid {
+    animation: stack-open 1.15s var(--motion-ease) backwards, stack-float 5.6s ease-in-out infinite;
+  }
+  .stack-mid { --lift: -9px; --start: 34px; animation-delay: 0s, -.85s }
+  .stack-signal { animation: stack-transfer 3.4s linear infinite }
+  .automation-stack[data-running="false"] :is(.stack-top,.stack-mid,.stack-signal) { animation-play-state: paused }
+  .home-arrived { animation: opening-rise .65s var(--motion-ease) backwards }
+  .home-arrived.service-artifact li { animation: detail-slide .55s var(--motion-ease) backwards }
+  .home-arrived.service-artifact li:nth-child(2) { animation-delay: .08s }
+  .home-arrived.service-artifact li:nth-child(3) { animation-delay: .16s }
+  .home-arrived:focus-within { animation: none }
+  .opening-copy .text-link svg { transition: translate .3s var(--motion-ease) }
+  .opening-copy .text-link:hover svg { translate: 0 4px }
+  .blen-home .implementation-offer { transition: box-shadow .35s, border-color .35s }
+  @media (min-width: 761px) {
+    .implementation-offer.home-arrived:nth-child(2) { animation-delay: .09s }
+    .implementation-offer.home-arrived:nth-child(3) { animation-delay: .18s }
+  }
+}
+@media (hover: hover) {
+  .blen-home .implementation-offer:hover { box-shadow: 0 16px 42px #20387116; border-color: #adbfe3 }
+}
+@keyframes opening-rise {
+  from { opacity: .2; transform: translateY(20px) }
+}
+@keyframes detail-slide {
+  from { opacity: .35; transform: translateX(-10px) }
+}
+@keyframes stack-float {
+  50% { transform: translateY(var(--lift, -20px)) }
+}
+@keyframes stack-open {
+  from { translate: 0 var(--start, 76px) }
+}
+@keyframes stack-transfer {
+  to { stroke-dashoffset: -100 }
+}
+@media (max-width: 980px) {
+  .blen-home .blen-opening { grid-template-columns: 1.12fr 1fr }
+  .opening-copy .button-row { column-gap: 12px }
+  .opening-copy .button, .opening-copy .text-link { font-size: .9rem }
+  .opening-copy .button { padding-inline: 10px }
+}
+@media (max-width: 800px) {
+  .blen-home .blen-opening { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-block: 36px 48px }
+  .blen-home .blen-opening h1 { font-size: clamp(2.6rem, 12.5vw, 4.4rem); margin-block: 16px }
+  :lang(en) .blen-home .blen-opening h1 { font-size: clamp(1.95rem, 10.1vw, 3.7rem) }
+  .blen-home .opening-copy .hero-description { max-width: 58ch; margin-bottom: 20px }
+  .automation-stack { width: min(100%, 440px); justify-self: center }
+  .opening-copy .button-row { column-gap: 16px }
+  .opening-links { column-gap: 14px }
+  .blen-home .request-top { gap: 12px }
+}
+@media (max-width: 425px) {
+  .opening-copy .button-row { column-gap: 10px }
+  .opening-copy .button, .opening-copy .text-link { font-size: .875rem }
+  .opening-copy .blen-tagline { font-size: .8rem }
+  .blen-home .opening-links .audit-link { font-size: .8125rem }
+}
+@media (max-width: 374px) {
+  .opening-copy .button { width: 100% }
+  .opening-copy .button-row { gap: 0; justify-content: center }
+  .opening-links { margin: 0; justify-content: center; column-gap: 10px }
+}
+@media (forced-colors: active) {
+  .automation-stack { display: none }
+  .blen-home .blen-opening { grid-template-columns: 1fr }
+}

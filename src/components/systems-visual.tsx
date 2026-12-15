@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Pause, Play, RotateCcw } from "lucide-react";
 import { copy, type Locale } from "@/domain/catalog";
+import { FluidIndicator } from "./motion/fluid-indicator";
 
 const stages = [
   { label: ["Request","Cerere"], title: ["One request, two sources","O cerere, două surse"], change: ["An email and a spreadsheet row become one equipment request.","Un e-mail și un rând din Excel devin o singură cerere de echipament."], owner: ["The requester supplies the equipment details.","Solicitantul completează datele echipamentului."], record: ["Reference REQ-014 and links to both sources.","Referința REQ-014 și legături către ambele surse."] },
@@ -57,8 +58,11 @@ export function SystemsVisual({ locale }: { locale: Locale }) {
       <span className="preview-badge">{t("Illustrative workflow", "Flux ilustrativ")}</span>
     </div>
     <div className="request-board" data-stage={selected}>
-      <div className="request-track" aria-label={t("Request stages", "Etapele cererii")}>
-        <span className="request-marker" aria-hidden />
+      <div className="request-track fluid-selection" aria-label={t("Request stages", "Etapele cererii")}>
+        <FluidIndicator
+          activeSelector=':scope > button[aria-pressed="true"]'
+          contentSelector=":scope > .request-paper .request-record, :scope > .request-paper .request-inspection > dl"
+        />
         {stages.map((stage, index) => <button type="button" aria-pressed={selected === index} key={stage.label[0]} onClick={() => {
           setSelected(index);
           setPlayback("idle");

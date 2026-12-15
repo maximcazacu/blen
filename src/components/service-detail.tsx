@@ -10,11 +10,6 @@ export function ServiceDetail({locale, index}: {locale:Locale;index:number}) {
   const audit=index===0;
   const target=index===1?"ai-readiness":"systems-integration";
   return <div className="service-detail">
-    <nav className="breadcrumbs" aria-label={t("Breadcrumb","Navigare în pagină")}>
-      <Link href={`/${locale}`}>{t("Home","Acasă")}</Link><span aria-hidden>/</span>
-      <Link href={`/${locale}/services`}>{t("Services","Servicii")}</Link><span aria-hidden>/</span>
-      <span aria-current="page">{copy(locale,pillar.title)}</span>
-    </nav>
     <div className="service-detail-intro">
       <div className="stack">
         <h1>{copy(locale,pillar.title)}</h1>
@@ -25,6 +20,11 @@ export function ServiceDetail({locale, index}: {locale:Locale;index:number}) {
           <Link className={`button ${audit?"button-secondary":"button-primary"}`} href={`/${locale}/contact?engagement=implementation${audit?"":"&service="+target}`}>{t("Discuss a project","Discută un proiect")}</Link>
         </div>
         {audit&&<Link className="text-link" href={`/${locale}/consulting/business-diagnostic`}>{t("Try the five-step diagnostic","Încearcă diagnosticul în cinci pași")}</Link>}
+        <Link className="text-link" href={`/${locale}/consulting/${audit?"process-audit":target}`}>
+          {audit?t("What a process audit includes","Ce include un audit de proces"):index===1
+            ?t("Assess whether AI fits your workflow","Evaluează dacă AI se potrivește procesului tău")
+            :t("Plan a systems integration","Planifică integrarea sistemelor")}
+        </Link>
       </div>
       <ServiceArtifact locale={locale} index={index}/>
     </div>

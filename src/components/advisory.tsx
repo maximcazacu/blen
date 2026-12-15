@@ -7,7 +7,6 @@ import { AdvisoryPanels,ProcessModel } from "./advisory-interactions";
 import { Intro, InquiryClose } from "./marketing";
 import { ConsultingGrid } from "./consulting-grid";
 
-export const advisoryTitle:Copy=["Business Consulting","Consultanță de business"];
 export const diagnosticTitle:Copy=["Business Process Diagnostic","Diagnostic de procese de business"];
 
 const outputs:{title:Copy;icon:typeof Route;items:Copy[]}[]=[

@@ -1,0 +1,137 @@
+:root {
+  --selection-lead-ms: 360;
+  --selection-trail-ms: 550;
+  --selection-enter-ms: 220;
+  --selection-ease: cubic-bezier(.215, .61, .355, 1);
+}
+
+.fluid-selection {
+  position: relative;
+  isolation: isolate;
+  --selection-fill: linear-gradient(180deg, var(--surface), var(--blue-soft));
+  --selection-edge: inset 0 0 0 1px color-mix(in srgb, var(--blue) 28%, transparent);
+}
+
+.fluid-selection-layer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.fluid-selection-indicator {
+  position: absolute;
+  visibility: hidden;
+  border-radius: var(--selection-radius, var(--control-radius));
+  background: var(--selection-fill);
+  box-shadow: var(--selection-edge);
+}
+
+[data-fluid-ready] > .fluid-selection-layer > .fluid-selection-indicator {
+  visibility: visible;
+}
+
+.fluid-questions,
+.request-track {
+  --selection-radius: 8px;
+}
+
+.fluid-questions > a[aria-current],
+.request-track > button[aria-pressed="true"] {
+  background: var(--selection-fill);
+}
+
+.fluid-questions > a {
+  min-width: 0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.fluid-questions[data-fluid-ready] > a[aria-current],
+.request-track[data-fluid-ready] > button[aria-pressed="true"] {
+  background: transparent;
+}
+
+.fluid-questions[data-fluid-ready] > a[aria-current] {
+  border-color: var(--line);
+}
+
+.request-track > button {
+  border-radius: var(--selection-radius);
+}
+
+@media (min-width: 1101px) {
+  .nav-content .fluid-header {
+    gap: clamp(4px, .75vw, 12px);
+  }
+
+  .nav-content .fluid-header > a,
+  .nav-content .fluid-header > details > summary {
+    padding-inline: 6px;
+    border-radius: var(--control-radius);
+  }
+
+  .nav-content .fluid-header > a.active::before {
+    content: none;
+  }
+
+  :is(.fluid-header > a.active, .fluid-header > details:has(a.active) > summary) {
+    background: var(--selection-fill);
+    box-shadow: var(--selection-edge);
+    color: var(--ink);
+  }
+
+  :is(.fluid-header[data-fluid-ready] > a.active, .fluid-header[data-fluid-ready] > details:has(a.active) > summary) {
+    background: transparent;
+    box-shadow: none;
+  }
+}
+
+@media (max-width: 1100px) {
+  .fluid-header > .fluid-selection-layer {
+    display: none;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-content .fluid-header > a:hover,
+  .nav-content .fluid-header > details > summary:hover,
+  .fluid-questions > a:hover,
+  .request-track > button:hover {
+    color: var(--blue-hover);
+  }
+}
+
+.nav-content .fluid-header > a:active,
+.nav-content .fluid-header > details > summary:active,
+.fluid-questions > a:active,
+.request-track > button:active {
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copilot-answer,
+  .request-record,
+  .request-inspection > dl {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .fluid-selection-layer {
+    display: none;
+  }
+
+  .fluid-questions > a[aria-current],
+  .fluid-questions[data-fluid-ready] > a[aria-current] {
+    border-color: Highlight;
+    text-decoration: underline;
+  }
+
+  :is(.fluid-header > a.active, .fluid-header > details:has(a.active) > summary) {
+    text-decoration: underline;
+  }
+}

@@ -15,6 +15,7 @@ import { Builder } from "@/components/builder";
 import { AuthForm, CheckoutForm, RequestForm } from "@/components/forms";
 import { DirectInquiry } from "@/components/direct-inquiry";
 import { ImplementationOffers } from "@/components/implementation-offers";
+import { ImplementationCheck } from "@/components/implementation-check";
 import { Home,Intro,Methodology,PillarGrid,ServiceArtifact,ServiceGrid,SolutionGrid } from "@/components/marketing";
 import { ServiceDetail } from "@/components/service-detail";
 import { ProductExcerpt } from "@/components/product-excerpt";
@@ -23,12 +24,12 @@ import { Market } from "@/components/market";
 import { WorkflowVisual } from "@/components/workflow-visual";
 import { CheckoutStatus,Workspace } from "@/components/workspace";
 import { CopilotDemo } from "@/components/copilot-demo";
-import { AdvisoryLanding,AdvisoryService,advisoryTitle,diagnosticTitle } from "@/components/advisory";
+import { AdvisoryLanding,AdvisoryService,diagnosticTitle } from "@/components/advisory";
+import { PublicPageInfo } from "@/components/public-page-info";
 import { BusinessDiagnostic,ConsultationForm } from "@/components/advisory-forms";
 import { advisoryEngagements,advisoryServices } from "@/domain/advisory";
-import { serviceCopy } from "@/domain/advisory-copy";
-import { brand, indexingEnabled, opsName, publicPaths, siteDescription, siteOrigin, tagline } from "@/domain/site-config";
-import { searchCopy } from "@/domain/search-copy";
+import { brand, indexingEnabled, languageUrls, opsName, siteDescription, tagline } from "@/domain/site-config";
+import { publicPaths, searchCopy } from "@/domain/search-copy";
 import { pillars } from "@/domain/service-pillars";
 import { invoiceIssuer, isLegalSection, LegalPage, legalTitles, projectLead } from "@/components/legal";
 type PageProps={params:Promise<{locale:string;section?:string[]}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
@@ -37,33 +38,39 @@ export async function generateMetadata({params}:PageProps):Promise<Metadata>{
   const {locale,section=[]}=await params;
   const lang=locale==="ro"?"ro":"en";
   const [root,slug]=section;
-  const advisory=advisoryServices.find(item=>item===slug);
-  const implementation=root==="services"?services.find(item=>item.slug===slug):undefined;
-  const pillar=root==="services"?pillars.find(item=>item.slug===slug):undefined;
   const product=root==="marketplace"&&slug?publicProducts().find(item=>item.slug===slug):undefined;
-  const label=root==="consulting"?(advisory?serviceCopy[advisory].title:slug==="business-diagnostic"?diagnosticTitle:advisoryTitle):
-    product?.title??pillar?.title??implementation?.title??(isLegalSection(root)?legalTitles[root]:pageNames[root]);
+  const label=product?.title??(isLegalSection(root)?legalTitles[root]:pageNames[root]);
   const suffix=section.length?"/"+section.join("/"):"";
   const search=searchCopy[suffix];
   const title=copy(lang,search?.title??label??tagline);
-  const description=copy(lang,search?.description??product?.description??pillar?.intro??implementation?.description??(advisory?serviceCopy[advisory].summary:siteDescription));
-  const canonical=siteOrigin()+"/"+lang+suffix;
+  const description=copy(lang,search?.description??product?.description??siteDescription);
+  const languages=languageUrls(suffix);
+  const canonical=languages[lang];
   const index=indexingEnabled()&&publicPaths.includes(suffix);
-  const socialTitle=label?title+" | "+brand:brand+" — "+title;
+  const socialTitle=root?title+" | "+brand:brand+" — "+title;
   const image={url:"/social-card.png",width:1200,height:630,alt:brand};
   return {
     title:root?title:{absolute:socialTitle},
     description,
-    alternates:{canonical,languages:{en:"/en"+suffix,ro:"/ro"+suffix,"x-default":"/ro"+suffix}},
+    alternates:{canonical,languages},
     robots:{index,follow:index},
     openGraph:{type:"website",siteName:brand,url:canonical,title:socialTitle,description,locale:lang==="ro"?"ro_RO":"en_GB",alternateLocale:[lang==="ro"?"en_GB":"ro_RO"],images:[image]},
     twitter:{card:"summary_large_image",title:socialTitle,description,images:[image.url]},
   };
 }
 export default async function Page({params,searchParams}:PageProps) {
-  const {locale:value,section=[]}=await params;
-  if(value!=="en"&&value!=="ro")notFound();
-  const locale:Locale=value;
+  const {locale,section=[]}=await params;
+  if(locale!=="en"&&locale!=="ro")notFound();
+  const path=section.length?"/"+section.join("/"):"";
+  return <>
+    <PublicPageInfo locale={locale} path={path}/>
+    <PageContent locale={locale} section={section} searchParams={searchParams}/>
+  </>;
+}
+
+async function PageContent({locale,section,searchParams}:{
+  locale:Locale;section:string[];searchParams:PageProps["searchParams"];
+}) {
   const t=(en:string,ro:string)=>copy(locale,[en,ro]);
   const query=await searchParams;
   const [root,slug,...rest]=section;
@@ -83,12 +90,12 @@ export default async function Page({params,searchParams}:PageProps) {
     </Intro><BusinessDiagnostic locale={locale} token={randomUUID()} tracking={Boolean(user)} enabled={local} inboxEmail={contact()}/></>;
   }
   if(root==="solutions"&&!slug) return <>
-    <Intro tag="blen." title={t("Solutions","Soluții")} description={t("See how a request, a report or a handoff could work, then explore the related tool or service.","Vezi cum pot funcționa o cerere, un raport sau o predare, apoi explorează instrumentul sau serviciul potrivit.")}/>
+    <Intro tag="blen." title={t("Workflow automation examples","Exemple de automatizare a proceselor")} description={t("See how a request, a report or a handoff could work, then explore the related tool or service.","Vezi cum pot funcționa o cerere, un raport sau o predare, apoi explorează instrumentul sau serviciul potrivit.")}/>
     <SolutionGrid locale={locale}/>
   </>;
   if(root==="services") {
     if(!slug)return <>
-      <Intro tag="blen." title={t("Services","Servicii")} description={t("We help businesses, independent professionals and individuals define what needs to change and build practical solutions.","Ajutăm firmele, profesioniștii independenți și persoanele fizice să stabilească ce trebuie schimbat și să construiască soluții practice.")}/>
+      <Intro tag="blen." title={t("Automation services and pricing","Servicii de automatizare și prețuri")} description={t("Compare Excel reporting, approval workflows and AI agents. See what each project includes and how we estimate implementation costs.","Compară proiecte de raportare Excel, fluxuri de aprobare și agenți AI. Vezi ce include fiecare proiect și cum estimăm costul implementării.")}/>
       <ImplementationOffers locale={locale}/>
       <PillarGrid locale={locale}/>
       <section className="section blen-section" id="implementation"><div className="section-heading"><h2>{t("Tools chosen for the work","Instrumente alese pentru proiect")}</h2></div><ServiceGrid locale={locale}/></section>
@@ -103,6 +110,7 @@ export default async function Page({params,searchParams}:PageProps) {
     </Intro>
       <div className="glass form-panel stack tool-example" data-tone={service.tone}><div className="example-label"><span className="tool-icon"><Image src={service.icon} alt="" fill sizes="44px" unoptimized/></span><p className="eyebrow">{t("EXAMPLE PROJECT","EXEMPLU DE PROIECT")}</p></div><h2>{copy(locale,service.example)}</h2><p>{t("We begin with the process, its rules and responsibilities, then agree scope, licensing and acceptance criteria for this implementation.","Pornim de la proces, reguli și responsabilități, apoi stabilim scopul, licențele și criteriile de acceptare pentru implementare.")}</p>{link("contact?engagement=implementation",t("Discuss your workflow","Discută despre fluxul tău"))}<Link href={href("consulting")}>{t("Review the process before choosing a tool","Analizează procesul înainte să alegi un instrument")}</Link></div>
       <ImplementationOffers locale={locale} slug={slug}/>
+      <ImplementationCheck locale={locale} slug={service.slug}/>
       {slug==="copilot-studio"&&<CopilotDemo locale={locale} scenario={query.scenariu}/>}</>;
   }
   if(root==="marketplace") {

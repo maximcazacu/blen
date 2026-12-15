@@ -12,6 +12,12 @@ export const examples = [
   { title: ["Requests visible across systems","Cereri vizibile în mai multe sisteme"], source: ["A request is entered twice in different tools.","O cerere este introdusă de două ori în aplicații diferite."], change: ["Exchange the request ID and status through an API.","Transferă identificatorul și starea cererii printr-un API."], decision: ["An operator reviews failed transfers before retrying.","Un operator verifică transferurile eșuate înainte să reîncerce."], result: ["An internal dashboard shows what arrived and what needs attention.","Un tablou intern arată ce a ajuns și ce necesită atenție."], path: "services/software-integrations" },
 ] as const;
 
+const exampleLinks = {
+  "services/business-consulting": ["Map the approval process", "Vezi cum documentăm aprobările"],
+  "services/excel-automation": ["Automate Excel reports", "Automatizează rapoartele Excel"],
+  "services/software-integrations": ["Connect applications with APIs", "Conectează aplicațiile prin API"],
+} as const;
+
 export function ExampleSet({locale}: {locale: Locale}) {
   const t = (en: string, ro: string) => copy(locale,[en,ro]);
   return <div className="example-set">{examples.map((example,index) =>
@@ -20,7 +26,9 @@ export function ExampleSet({locale}: {locale: Locale}) {
         <span className="preview-badge">{t("Illustrative example","Exemplu ilustrativ")}</span>
         <h3>{copy(locale,example.title)}</h3>
         <p>{copy(locale,example.source)}</p>
-        <Link className="text-link" href={`/${locale}/${example.path}`}>{t("Explore the approach","Vezi abordarea")}<ArrowUpRight size={16} aria-hidden /></Link>
+        <Link className="text-link" href={`/${locale}/${example.path}`}>
+          {copy(locale, exampleLinks[example.path])}<ArrowUpRight size={16} aria-hidden />
+        </Link>
       </div>
       <dl>
         <div><dt>{t("Proposed change","Schimbare propusă")}</dt><dd>{copy(locale,example.change)}</dd></div>
