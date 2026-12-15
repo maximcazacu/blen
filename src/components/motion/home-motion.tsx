@@ -8,7 +8,7 @@ import { usePresentationMotion } from "./use-presentation-motion";
 
 export function StackMotion({ children, locale }: { children: ReactNode; locale: Locale }) {
   // Exclude the sticky navigation when following the workflow anchor on phones.
-  const { ref, active, reduced } = usePresentationMotion<HTMLDivElement>("-72px 0px 0px");
+  const { ref, active, reduced, pageVisible } = usePresentationMotion<HTMLDivElement>("-72px 0px 0px");
   const [paused, setPaused] = useState(false);
   const label = paused
     ? copy(locale, ["Resume illustration", "Reia ilustrația"])
@@ -16,7 +16,7 @@ export function StackMotion({ children, locale }: { children: ReactNode; locale:
 
   const running = active && !reduced && !paused;
   return <div ref={ref} className="automation-stack" data-running={running}>
-    <PulseRibbon running={running} />
+    <PulseRibbon running={pageVisible && !reduced && !paused} />
     <div className="stack-art">{children}</div>
     {!reduced && <button type="button" className="stack-toggle" title={label} aria-label={label}
       onClick={() => setPaused(value => !value)}>

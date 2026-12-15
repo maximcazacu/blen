@@ -1,7 +1,28 @@
-/* Pulse opening. The stack stays in the layout while light crosses the full viewport. */
-body:has(.blen-home) { overflow-x: clip }
-.blen-home .blen-opening { position: relative; isolation: isolate; grid-template-columns: 52% 48%; gap: 0; padding-bottom: clamp(110px, 10vw, 150px) }
-.blen-opening::before, .pulse-ribbon {
+/* A single canvas follows the viewport behind the homepage and its footer. */
+body:has(.blen-home) { overflow-x: clip; isolation: isolate }
+.blen-home .blen-opening { position: relative; grid-template-columns: 52% 48%; gap: 0; padding-bottom: clamp(110px, 10vw, 150px) }
+.pulse-ribbon {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+/* Keep glass panels solid when transparency is disabled. */
+@media not (prefers-reduced-transparency: reduce) {
+  :where(html:not([data-reduced-effects])) body:has(.blen-home) > footer { background: #20152e52 }
+  :where(html:not([data-reduced-effects])) .blen-home {
+    & .implementation-offer { background: #1b122950 }
+    & .implementation-offer-header { background: linear-gradient(150deg, #41195588, transparent) }
+    & .implementation-offer:nth-child(2) .implementation-offer-header { background: linear-gradient(150deg, #39306f88, transparent) }
+    & .implementation-offer:nth-child(3) .implementation-offer-header { background: linear-gradient(150deg, #61253a88, transparent) }
+    & .request-board { background: linear-gradient(125deg, #28204e99, #20152e55 60%, #45203599) }
+    & :is(.example-article, .explore-excerpt) { background: #20152e66 }
+    & :is(.example-feature, .final-cta) { background: linear-gradient(120deg, #371552aa, #55184688 70%, #61253a99) }
+  }
+}
+.blen-opening::before {
   position: absolute;
   top: 0;
   left: 50%;
@@ -9,10 +30,8 @@ body:has(.blen-home) { overflow-x: clip }
   width: 100vw;
   height: 100%;
   pointer-events: none;
-  z-index: -1;
+  z-index: -2;
   mask-image: linear-gradient(transparent, black 10% 91%, transparent);
-}
-.blen-opening::before {
   content: "";
   background: radial-gradient(ellipse 32% 56% at 76% 49%, #75219eab, transparent),
     radial-gradient(ellipse 55% 25% at 45% 99%, #450e64a1, transparent),

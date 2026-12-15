@@ -1,4 +1,23 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
+
+function ribbonFrame(ribbon: Locator) {
+  return ribbon.evaluate((canvas: HTMLCanvasElement) => {
+    const pixels = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
+    let sum = 0;
+    for (let i = 3; i < pixels.length; i += 28) sum += pixels[i];
+    return sum;
+  });
+}
+
+async function expectFrozen(ribbon: Locator) {
+  const snapshot = await ribbonFrame(ribbon);
+  await ribbon.evaluate(() => new Promise<void>(resolve => {
+    const start = performance.now();
+    const check = () => performance.now() - start > 100 ? resolve() : requestAnimationFrame(check);
+    requestAnimationFrame(check);
+  }));
+  expect(await ribbonFrame(ribbon)).toBe(snapshot);
+}
 
 test("the homepage illustration respects pause, visibility, and live motion preferences", async ({ page }) => {
   await page.setViewportSize({ width: 1360, height: 900 });
@@ -6,12 +25,7 @@ test("the homepage illustration respects pause, visibility, and live motion pref
   await page.goto("/en");
   const stack = page.locator(".automation-stack");
   const ribbon = stack.locator("canvas.pulse-ribbon");
-  const frame = () => ribbon.evaluate((canvas: HTMLCanvasElement) => {
-    const pixels = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
-    let sum = 0;
-    for (let i = 3; i < pixels.length; i += 28) sum += pixels[i];
-    return sum;
-  });
+  const frame = () => ribbonFrame(ribbon);
   const plate = stack.locator(".stack-top");
   const signal = stack.locator(".stack-signal").first();
   const state = () => stack.evaluate(element =>
@@ -26,9 +40,7 @@ test("the homepage illustration respects pause, visibility, and live motion pref
   await expect.poll(frame).not.toBe(firstFrame);
   await stack.getByRole("button", { name: "Pause illustration" }).click();
   await expect.poll(state).toBe(0);
-  const pausedFrame = await frame();
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve)))));
-  expect(await frame()).toBe(pausedFrame);
+  await expectFrozen(ribbon);
   await stack.getByRole("button", { name: "Resume illustration" }).press("Enter");
   await expect.poll(state).toBeGreaterThan(0);
 
@@ -59,5 +71,30 @@ test("phone layouts keep the example and prices reachable in both languages", as
     await hero.locator('a[href="#request-workflow"]').click();
     await expect(page.locator("#request-heading")).toBeInViewport();
     await expect(page.locator(".automation-stack")).toHaveAttribute("data-running", "false");
+  }
+});
+
+test("the Pulse wave animates behind pricing and the footer while the hero sleeps", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  for (const [locale, width] of [["ro", 1440], ["en", 390]] as const) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/" + locale);
+    const stack = page.locator(".automation-stack");
+    const ribbon = page.locator(".pulse-ribbon");
+    await expect(stack).toHaveAttribute("data-running", "true");
+    await expect(ribbon).toHaveCSS("pointer-events", "none");
+    for (const selector of ["#pricing", "footer"]) {
+      await page.locator(selector).first().evaluate(el => el.scrollIntoView());
+      await expect(stack).toHaveAttribute("data-running", "false");
+      await expect(ribbon).toBeInViewport({ ratio: .99 });
+      await expect(ribbon).toHaveCSS("opacity", "0.3");
+      const sample = await ribbonFrame(ribbon);
+      await expect.poll(() => ribbonFrame(ribbon)).not.toBe(sample);
+    }
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(stack.getByRole("button")).toHaveCount(0);
+    await expect.poll(() => ribbonFrame(ribbon)).toBeGreaterThan(0);
+    await expectFrozen(ribbon);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
   }
 });

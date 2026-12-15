@@ -31,5 +31,5 @@ export function usePresentationMotion<T extends HTMLElement>(rootMargin = "0px")
     };
   }, [rootMargin]);
 
-  return { ref, reduced, active: inView && pageVisible };
+  return { ref, reduced, pageVisible, active: inView && pageVisible };
 }
