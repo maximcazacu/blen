@@ -1,0 +1,220 @@
+/* Keep prices, labels and all navigation in the document even with motion disabled. */
+.offer-scene, .example-journey {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  margin-inline: auto;
+  pointer-events: none;
+}
+.offer-scene { margin-block: -10px 4px; overflow: visible }
+.example-journey { margin-block: 16px; color: var(--blue); overflow: visible }
+.example-feature .example-journey { color: #a4e7da }
+.glass-signal { stroke-dasharray: 6 94; stroke-dashoffset: -92 }
+.blen-home .example-article { border-top: 1px solid var(--line); border-radius: var(--panel-radius) }
+.blen-home .example-article dl { margin-top: 14px }
+.blen-home .example-feature { align-items: center }
+.blen-home .example-set dl { gap: 16px }
+.record-identity { display: flex; align-items: center; gap: 12px }
+.record-symbol {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  background: linear-gradient(155deg, #6e95ff, var(--blue) 70%);
+  background-color: var(--blue);
+  color: white;
+  border-radius: 13px;
+  box-shadow: inset 0 1px 2px #ffffff80, 0 4px 0 #203cbd, 0 8px 15px #1f44cc30;
+}
+.request-board[data-stage="3"] .record-symbol { background: #16735a; box-shadow: 0 4px 0 var(--deep) }
+.explore-items { --selection-radius: 14px; --selection-edge: inset 3px 0 var(--blue), inset 0 0 0 1px #3856d833 }
+.explore-items button { border-radius: var(--selection-radius); border-color: transparent; padding: 16px }
+.explore-items[data-fluid-ready] > button[aria-pressed="true"] { background: transparent; box-shadow: none }
+.explore-items button[aria-pressed="true"] strong { color: var(--blue-hover) }
+.blen-home .explore-excerpt { padding: clamp(18px, 3vw, 36px); align-content: center }
+.blen-home .explore-excerpt h3 { font-family: Bricolage, Instrument, sans-serif; font-size: clamp(1.45rem, 3vw, 2rem) }
+.blen-home .explore-excerpt .excerpt-result { padding-block: 12px; font-weight: 700 }
+.blen-home .methodology-grid { max-width: none }
+.blen-home .methodology-grid li { position: relative; padding-block: 28px }
+.blen-home .methodology-grid li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 60px;
+  left: 15px;
+  height: calc(100% - 31px);
+  width: 2px;
+  background: linear-gradient(var(--blue), #c7d4ff);
+  transform-origin: top;
+}
+.blen-home .method-index { position: relative; color: white; background: var(--blue) }
+.blen-home .service-artifact li { display: flex; align-items: baseline; gap: 10px }
+.blen-home .service-artifact li::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: inset 0 1px 2px #c3d6ff, 0 0 0 3px #ffffff80;
+}
+.blen-home .final-cta { position: relative; isolation: isolate; overflow: clip }
+.closing-waves {
+  pointer-events: none;
+  position: absolute;
+  width: 74%;
+  height: 100%;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  stroke: #8cdfcc;
+  opacity: .16;
+  mask-image: linear-gradient(90deg, transparent, black 62%);
+}
+@media (max-width: 767px) {
+  .blen-home .methodology-grid li { grid-template-columns: 32px minmax(0, 1fr); column-gap: 14px }
+  .blen-home .service-row { grid-template-columns: 32px minmax(0, 1fr) }
+  .offer-scene { max-width: 235px }
+  .closing-waves { width: 110% }
+}
+@media (forced-colors: active) {
+  .offer-scene, .example-journey, .closing-waves { display: none }
+  .explore-items button[aria-pressed="true"] { outline: 2px solid Highlight }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The header and footer live outside the homepage's main element. */
+  body:has(.blen-home) .marketing-nav .brand img,
+  body:has(.blen-home) .marketing-nav :is(.nav-actions, .fluid-header > a, .fluid-header > details),
+  .opening-copy .blen-tagline { animation: blen-fade-in .55s var(--motion-ease) backwards }
+  .opening-copy .blen-tagline span { animation: blen-pop .68s var(--motion-ease) backwards }
+  body:has(.blen-home) .fluid-header > :nth-child(3) { animation-delay: .04s }
+  body:has(.blen-home) .fluid-header > :nth-child(4) { animation-delay: .08s }
+  body:has(.blen-home) .fluid-header > :nth-child(n+5) { animation-delay: .12s }
+  body:has(.blen-home) .nav-group[open] > div,
+  body:has(.blen-home) .marketing-nav nav.open { animation: blen-unfold .3s var(--motion-ease) backwards }
+  body:has(.blen-home) .nav-group summary svg { transition: rotate .3s }
+  body:has(.blen-home) .nav-group[open] summary svg { rotate: 180deg }
+  @supports (animation-timeline: scroll()) {
+    body:has(.blen-home) .marketing-nav::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 3px;
+      background: linear-gradient(90deg, #3154df, #7a9cff);
+      transform-origin: left;
+      animation: blen-draw-x linear both;
+      animation-timeline: scroll(root block);
+    }
+    .blen-home :is(.offer-scene, .example-journey, .closing-waves) {
+      animation: blen-drift linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% exit 100%;
+    }
+  }
+
+  :is(.request-top, .orbit-heading, .editorial-heading, .implementation-pricing-note, .request-controls).home-arrived > *,
+  .home-arrived.service-row .service-story > *,
+  .home-arrived.implementation-offer .implementation-offer-header > :not(svg),
+  .home-arrived.implementation-offer-body > :is(h4,p,div),
+  .home-arrived.example-article > div > :not(svg),
+  .home-arrived.example-feature > div > :not(svg),
+  .home-arrived.final-cta > div > *,
+  .footer-inner > .home-arrived > * {
+    animation: blen-fade-in .6s var(--motion-ease) var(--step, 0s) backwards;
+  }
+  .home-arrived :where(:nth-child(2)) { --step: .06s }
+  .home-arrived :where(:nth-child(3)) { --step: .12s }
+  .home-arrived :where(:nth-child(4)) { --step: .18s }
+  .home-arrived :where(:nth-child(n+5)) { --step: .24s }
+  .home-arrived.request-board .request-track::before { transform-origin: left; animation: blen-draw-x .85s var(--motion-ease) backwards }
+  .home-arrived.request-board .request-junction,
+  .home-arrived.request-board .record-symbol,
+  .home-arrived .service-number,
+  .home-arrived .method-index,
+  .home-arrived.implementation-offer-body .checks li::before {
+    animation: blen-pop .65s var(--motion-ease) var(--step, 0s) backwards;
+  }
+  .home-arrived.request-board .request-track button > span:last-child,
+  .home-arrived.service-artifact > :is(span,strong),
+  .home-arrived.request-board .record-identity,
+  .home-arrived.request-board .request-record > div:last-child,
+  .home-arrived.request-board .request-inspection dl > div,
+  .home-arrived.implementation-offer-body .checks li,
+  .home-arrived.explore-items button > *,
+  .home-arrived.explore-excerpt [role="status"] > *,
+  .home-arrived.example-article dl > div,
+  .home-arrived.example-feature dl > div,
+  .methodology-grid li.home-arrived > div,
+  .methodology-grid li.home-arrived dl > div {
+    animation: detail-slide .55s var(--motion-ease) var(--step, 0s) backwards;
+  }
+  .home-arrived.orbit-stage::before { animation: blen-expand .95s var(--motion-ease) backwards }
+  .home-arrived.orbit-stage .orbit-card img { animation: blen-pop .8s var(--motion-ease) var(--step, 0s) backwards }
+  .home-arrived.service-artifact li::before { animation: blen-beacon .85s ease-out calc(.35s + var(--step, 0s) * 3) }
+  .methodology-grid li.home-arrived::before { animation: blen-draw-y .95s var(--motion-ease) .15s backwards }
+  .methodology-grid li.home-arrived:nth-child(2) { --step: .1s }
+  .methodology-grid li.home-arrived:nth-child(3) { --step: .2s }
+  .methodology-grid li.home-arrived:nth-child(4) { --step: .3s }
+
+  /* The illustrations assemble as they enter the viewport, then settle. */
+  .home-arrived .offer-platform {
+    animation: blen-lift 1.15s var(--motion-ease) backwards, blen-bob 1.8s 1.15s ease-in-out 2;
+  }
+  .home-arrived .report-column { transform-box: fill-box; transform-origin: center bottom; animation: blen-draw-y .85s var(--motion-ease) backwards }
+  .home-arrived .handoff-envelope, .home-arrived .reply-back { animation: blen-lift .8s var(--motion-ease) .15s backwards }
+  .home-arrived .handoff-check, .home-arrived .reply-front, .home-arrived .journey-step {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: blen-pop .8s var(--motion-ease) .5s backwards;
+  }
+  .home-arrived .reply-front circle { animation: blen-bob .6s ease-in-out calc(.65s + var(--step, 0s)) 3 }
+  .home-arrived .glass-signal { animation: blen-signal 1.45s ease-in-out .18s 2 backwards }
+  .home-arrived .closing-waves path { stroke-dasharray: 1; animation: blen-wave 1.7s var(--motion-ease) backwards }
+  .blen-home .example-journey > g:nth-of-type(2) .journey-step { transition-delay: .07s }
+  .blen-home .example-journey > g:nth-of-type(3) .journey-step { transition-delay: .14s }
+  .blen-home .service-artifact, .blen-home .example-set article, .blen-home .implementation-offer,
+  .blen-home .method-index, .blen-home .service-number, .blen-home .offer-platform, .blen-home .journey-step,
+  .blen-home .orbit-card img, .blen-home .request-junction, .blen-home .explore-items strong {
+    transition: translate .48s var(--motion-ease), scale .4s var(--motion-ease), box-shadow .35s, background-color .3s, border-color .3s;
+  }
+  body:has(.blen-home) :is(.button, .orbit-toggle, .stack-toggle, .mobile-menu, .brand img, .text-link svg, .footer-group a, .footer-group button, .audit-link, .locale) {
+    transition: translate .32s var(--motion-ease), scale .3s var(--motion-ease), box-shadow .35s, color .25s, background-color .25s;
+  }
+  body:has(.blen-home) :is(.button, .stack-toggle, .orbit-toggle, .mobile-menu):active { scale: .96 }
+  @media (hover: hover) and (pointer: fine) {
+    body:has(.blen-home) :is(.button, .orbit-toggle, .stack-toggle, .brand img, .audit-link, .locale):hover { translate: 0 -2px }
+    body:has(.blen-home) .button-primary:hover { box-shadow: 0 8px 24px #204ac82b }
+    body:has(.blen-home) .footer-group :is(a,button):hover, .blen-home .explore-items button:hover strong { translate: 4px 0 }
+    .blen-home .text-link:hover svg { translate: 3px -3px }
+    .blen-home .opening-copy .text-link:hover svg { translate: 0 4px }
+    .blen-home .service-row:hover .service-artifact, .blen-home .example-set article:hover,
+    .blen-home .implementation-offer:hover { translate: 0 -5px; box-shadow: 0 14px 36px #19368618 }
+    .blen-home .implementation-offer:hover .offer-platform, .blen-home .example-set article:hover .journey-step { translate: 0 -7px }
+    .blen-home .implementation-offer:hover .report-column,
+    .blen-home .implementation-offer:hover .handoff-envelope,
+    .blen-home .implementation-offer:hover .handoff-check,
+    .blen-home .implementation-offer:hover .reply-front { translate: 0 -5px }
+    .blen-home .service-row:hover .service-number, .blen-home .methodology-grid li:hover .method-index,
+    .blen-home .request-track button:hover .request-junction, .blen-home .orbit-card:hover img { scale: 1.13 }
+    .blen-home .service-row:hover .service-number, .blen-home .methodology-grid li:hover .method-index { box-shadow: 0 0 0 5px #3154df18 }
+  }
+  .report-column,.handoff-envelope,.handoff-check,.reply-front { transition: translate .5s var(--motion-ease) }
+  .offer-platform > g:nth-of-type(2) .report-column,.handoff-check { transition-delay: .08s }
+  .offer-platform > g:nth-of-type(3) .report-column { transition-delay: .16s }
+  .blen-home .home-arrived:focus-within, .home-arrived :focus-visible { animation: none !important }
+}
+@keyframes blen-fade-in { from { opacity: .34; translate: 0 12px } }
+@keyframes blen-unfold { from { opacity: .4; translate: 0 -6px } }
+@keyframes blen-pop { from { opacity: .12; transform: scale(.62) } 60% { transform: scale(1.08) } }
+@keyframes blen-lift { from { opacity: .25; transform: translateY(18px) } 68% { transform: translateY(-4px) } }
+@keyframes blen-expand { from { opacity: .1; transform: scale(.82) } }
+@keyframes blen-draw-x { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+@keyframes blen-draw-y { from { transform: scaleY(0) } to { transform: scaleY(1) } }
+@keyframes blen-bob { 50% { transform: translateY(-4px) } }
+@keyframes blen-signal { from { stroke-dashoffset: 6 } to { stroke-dashoffset: -92 } }
+@keyframes blen-wave { from { stroke-dashoffset: 1 } }
+@keyframes blen-drift { from { translate: 0 9px } to { translate: 0 -9px } }
+@keyframes blen-beacon {
+  from { box-shadow: 0 0 0 0 #3154df73 }
+  to { box-shadow: 0 0 0 9px #3154df00 }
+}

@@ -27,18 +27,27 @@ export function HomeMotion({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!home.current || !("IntersectionObserver" in window)) return;
-    // Leave the server-rendered page visible, even without JS or when opening a deep link.
+    // Animate the content inside each group, keeping measured controls and scroll targets stable.
+    const groups = [
+      ".request-top", ".request-board", ".request-controls", ".orbit-heading", ".orbit-stage",
+      ".editorial-heading", ".implementation-offer", ".implementation-offer-body", ".implementation-pricing-note",
+      ".service-row", ".service-artifact", ".methodology-grid > li", ".example-set article",
+      ".explore-items", ".explore-excerpt", ".final-cta",
+    ];
+    const targets = [
+      ...home.current.querySelectorAll(groups.join(",")),
+      ...document.querySelectorAll("body > footer .footer-inner > *"),
+    ];
     const observer = new IntersectionObserver(entries => {
-      for (const { target, isIntersecting, boundingClientRect } of entries) {
-        if (!isIntersecting) continue;
-        if (boundingClientRect.top > 0) target.classList.add("home-arrived");
-        observer.unobserve(target);
+      for (const { target, isIntersecting } of entries) {
+        target.classList.toggle("home-arrived", isIntersecting);
       }
     });
-    home.current.querySelectorAll(
-      ".implementation-offer, .service-artifact, .methodology-grid > li, .example-set article, .final-cta"
-    ).forEach(element => observer.observe(element));
-    return () => observer.disconnect();
+    targets.forEach(element => observer.observe(element));
+    return () => {
+      observer.disconnect();
+      targets.forEach(element => element.classList.remove("home-arrived"));
+    };
   }, []);
 
   return <div ref={home} className="blen-home">{children}</div>;

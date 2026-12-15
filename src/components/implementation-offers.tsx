@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { copy, services, type Locale } from "@/domain/catalog";
+import { OfferScene } from "./motion/glass-scenes";
 
 const offers = [
   {
@@ -43,7 +44,7 @@ const offers = [
   },
 ] as const;
 
-export function ImplementationOffers({ locale, slug }: { locale: Locale; slug?: string }) {
+export function ImplementationOffers({ locale, slug, illustrated = false }: { locale: Locale; slug?: string; illustrated?: boolean }) {
   const t = (en: string, ro: string) => copy(locale, [en, ro]);
   const selected = offers.filter(offer => !slug || offer.slugs.some(item => item === slug));
   const amount = new Intl.NumberFormat(locale === "ro" ? "ro-RO" : "en-GB", {useGrouping:"always"});
@@ -55,8 +56,9 @@ export function ImplementationOffers({ locale, slug }: { locale: Locale; slug?: 
       <p>{t("See what you get and what shapes your quote.", "Vezi ce primești și de ce depinde oferta ta.")}</p>
     </div>
     <div className="implementation-pricing-grid" data-single={Boolean(slug)}>
-      {selected.map(offer => <article className="implementation-offer" key={offer.slugs[0]}>
+      {selected.map((offer, index) => <article className="implementation-offer" key={offer.slugs[0]}>
         <header className="implementation-offer-header">
+          {illustrated && <OfferScene index={index} />}
           <p className="implementation-offer-category">{copy(locale, offer.label)}</p>
           <h3>{copy(locale, offer.title)}</h3>
           <p>{copy(locale, offer.outcome)}</p>

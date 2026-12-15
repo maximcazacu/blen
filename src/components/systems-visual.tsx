@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Pause, Play, RotateCcw } from "lucide-react";
+import { Check, ClipboardCheck, ListFilter, Mail, Pause, Play, RotateCcw, UserRound } from "lucide-react";
 import { copy, type Locale } from "@/domain/catalog";
 import { FluidIndicator } from "./motion/fluid-indicator";
 
@@ -19,6 +19,7 @@ export function SystemsVisual({ locale }: { locale: Locale }) {
   const [inView, setInView] = useState(true);
   const section = useRef<HTMLElement>(null);
   const current = stages[selected];
+  const StageIcon = [Mail, ListFilter, UserRound, ClipboardCheck][selected];
 
   useEffect(() => {
     const element = section.current;
@@ -70,7 +71,10 @@ export function SystemsVisual({ locale }: { locale: Locale }) {
       </div>
       <div className="request-paper" role="status" aria-live="polite">
         <div className="request-record">
-          <span className="record-reference">REQ-014</span>
+          <div className="record-identity">
+            <span className="record-symbol" key={selected} aria-hidden><StageIcon size={22} /></span>
+            <span className="record-reference">REQ-014</span>
+          </div>
           <div>
             <p className="record-kind">{t("Equipment request", "Cerere de echipament")}</p>
             <h3>{copy(locale, current.title)}</h3>

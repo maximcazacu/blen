@@ -5,6 +5,8 @@ import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { copy, type Locale } from "@/domain/catalog";
 import { opsName } from "@/domain/site-config";
+import { ExampleJourney } from "./motion/glass-scenes";
+import { FluidIndicator } from "./motion/fluid-indicator";
 
 export const examples = [
   { title: ["Approvals with a named owner","Aprobări cu un responsabil clar"], source: ["Requests arrive in email and Excel.","Cererile vin prin e-mail și Excel."], change: ["Create one request record and assign the approval to the operations lead.","Creează o singură înregistrare și atribuie aprobarea responsabilului de operațiuni."], decision: ["An operations lead reviews exceptions.","Responsabilul de operațiuni verifică excepțiile."], result: ["A shared register keeps the decision and reason.","Un registru comun păstrează decizia și motivul."], path: "services/business-consulting" },
@@ -18,12 +20,13 @@ const exampleLinks = {
   "services/software-integrations": ["Connect applications with APIs", "Conectează aplicațiile prin API"],
 } as const;
 
-export function ExampleSet({locale}: {locale: Locale}) {
+export function ExampleSet({locale, illustrated = false}: {locale: Locale; illustrated?: boolean}) {
   const t = (en: string, ro: string) => copy(locale,[en,ro]);
   return <div className="example-set">{examples.map((example,index) =>
     <article key={example.path} className={index === 0 ? "example-feature" : "example-article"}>
       <div>
         <span className="preview-badge">{t("Illustrative example","Exemplu ilustrativ")}</span>
+        {illustrated && <ExampleJourney index={index} />}
         <h3>{copy(locale,example.title)}</h3>
         <p>{copy(locale,example.source)}</p>
         <Link className="text-link" href={`/${locale}/${example.path}`}>
@@ -49,7 +52,8 @@ export function ExploreIndex({locale}: {locale: Locale}) {
   const t = (en: string, ro: string) => copy(locale,[en,ro]);
   const current = tools[selected];
   return <div className="explore-index">
-    <div className="explore-items" aria-label={t("Select a preview","Alege o previzualizare")}>
+    <div className="explore-items fluid-selection" aria-label={t("Select a preview","Alege o previzualizare")}>
+      <FluidIndicator activeSelector=':scope > button[aria-pressed="true"]' contentSelector=":scope > .explore-excerpt > *" />
       {tools.map((item,index)=><button type="button" key={item.path} aria-pressed={selected===index} onClick={()=>setSelected(index)}><strong>{copy(locale,item.name)}</strong><span>{copy(locale,item.badge)}</span></button>)}
     </div>
     <div className="explore-excerpt">

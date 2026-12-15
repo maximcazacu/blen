@@ -100,11 +100,13 @@ html[data-reduced-effects] .stack-window { fill-opacity: 1 }
   .stack-mid { --lift: -9px; --start: 34px; animation-delay: 0s, -.85s }
   .stack-signal { animation: stack-transfer 3.4s linear infinite }
   .automation-stack[data-running="false"] :is(.stack-top,.stack-mid,.stack-signal) { animation-play-state: paused }
-  .home-arrived { animation: opening-rise .65s var(--motion-ease) backwards }
+  /* Leave the observed boxes in place so their entrances can't retrigger intersection. */
+  :is(.implementation-offer,.service-artifact,.example-set article,.final-cta,.explore-excerpt).home-arrived {
+    animation: panel-arrive .6s var(--motion-ease) backwards;
+  }
   .home-arrived.service-artifact li { animation: detail-slide .55s var(--motion-ease) backwards }
   .home-arrived.service-artifact li:nth-child(2) { animation-delay: .08s }
   .home-arrived.service-artifact li:nth-child(3) { animation-delay: .16s }
-  .home-arrived:focus-within { animation: none }
   .opening-copy .text-link svg { transition: translate .3s var(--motion-ease) }
   .opening-copy .text-link:hover svg { translate: 0 4px }
   .blen-home .implementation-offer { transition: box-shadow .35s, border-color .35s }
@@ -119,6 +121,7 @@ html[data-reduced-effects] .stack-window { fill-opacity: 1 }
 @keyframes opening-rise {
   from { opacity: .2; transform: translateY(20px) }
 }
+@keyframes panel-arrive { from { opacity: .55 } }
 @keyframes detail-slide {
   from { opacity: .35; transform: translateX(-10px) }
 }

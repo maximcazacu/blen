@@ -12,6 +12,7 @@ import "../blen.css";
 import "../selection-motion.css";
 import "../tool-orbit.css";
 import "../home-motion.css";
+import "../section-motion.css";
 
 export const dynamic = "force-dynamic";
 

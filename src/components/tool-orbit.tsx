@@ -5,9 +5,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { Pause, Play } from "lucide-react";
 import { copy, services, type Locale } from "@/domain/catalog";
+import { usePresentationMotion } from "./motion/use-presentation-motion";
 
 export function ToolOrbit({ locale }: { locale: Locale }) {
   const [paused, setPaused] = useState(false);
+  const { ref, active } = usePresentationMotion<HTMLUListElement>();
   const t = (en: string, ro: string) => copy(locale, [en, ro]);
   return <section className="editorial-section tool-orbit" aria-labelledby="tools-heading">
     <div className="orbit-heading">
@@ -17,7 +19,7 @@ export function ToolOrbit({ locale }: { locale: Locale }) {
         {paused ? t("Resume motion", "Reia animația") : t("Pause motion", "Oprește animația")}
       </button>
     </div>
-    <ul className="orbit-stage" id="tool-list" data-paused={paused}>
+    <ul ref={ref} className="orbit-stage" id="tool-list" data-paused={!active || paused}>
       {services.map((service, index) => <li key={service.slug} style={{ "--delay": `${-index * 8}s` } as CSSProperties}>
         <Link className="orbit-card" href={`/${locale}/services/${service.slug}`}>
           <Image src={service.icon} width={66} height={66} alt="" unoptimized />

@@ -78,9 +78,14 @@ export function SolutionGrid({ locale }: { locale: Locale }) {
   return <><ExampleSet locale={locale}/><section className="section editorial-section"><h2>{t("Explore the work","Explorează instrumentele")}</h2><ExploreIndex locale={locale}/></section></>;
 }
 
-export function InquiryClose({locale}: {locale:Locale}) {
+export function InquiryClose({locale, illustrated = false}: {locale:Locale; illustrated?: boolean}) {
   const t=(en:string,ro:string)=>copy(locale,[en,ro]);
   return <section className="final-cta">
+    {illustrated && <svg className="closing-waves" aria-hidden="true" focusable="false" viewBox="0 0 640 240" preserveAspectRatio="none">
+      {Array.from({ length: 10 }, (_, i) => <path key={i} pathLength="1" fill="none"
+        d={`M-12 ${244-i*6} C240 ${228-i*12} 252 ${-90+i*18} 650 ${10+i*6}`}
+        style={{ animationDelay: `${i*55}ms` }} />)}
+    </svg>}
     <div><h2>{t("What would you like to improve?","Ce ai vrea să îmbunătățești?")}</h2><p>{t("Tell us how the work happens today and what you’d like to change.","Spune-ne cum lucrezi acum și ce vrei să schimbi.")}</p></div>
     <div className="close-actions"><Link className="button button-primary" href={`/${locale}/contact?engagement=implementation`}>{t("Discuss a project","Discută un proiect")}<ArrowRight size={17} aria-hidden /></Link>
     <Link className="text-link" href={`/${locale}/contact`}>{t("Request a process audit","Solicită un audit de proces")}</Link></div>
@@ -105,7 +110,7 @@ export function Home({ locale }: { locale: Locale }) {
     </section>
     <SystemsVisual locale={locale}/>
     <ToolOrbit locale={locale}/>
-    <ImplementationOffers locale={locale}/>
+    <ImplementationOffers locale={locale} illustrated/>
     <section className="editorial-section" id="services">
       <div className="editorial-heading"><h2>{t("What we improve","Ce putem îmbunătăți")}</h2><p>{t("Start with the work. Choose the tools once the process and responsibilities are clear.","Începem cu activitatea ta. Alegem instrumentele după ce procesul și responsabilitățile sunt clare.")}</p></div>
       <PillarGrid locale={locale}/>
@@ -116,12 +121,12 @@ export function Home({ locale }: { locale: Locale }) {
     </section>
     <section className="editorial-section">
       <div className="editorial-heading"><h2>{t("What could change","Ce s-ar putea schimba")}</h2></div>
-      <ExampleSet locale={locale}/>
+      <ExampleSet locale={locale} illustrated/>
     </section>
     <section className="editorial-section">
       <div className="editorial-heading"><h2>{t("Explore the work","Explorează instrumentele")}</h2></div>
       <ExploreIndex locale={locale}/>
     </section>
-    <InquiryClose locale={locale}/>
+    <InquiryClose locale={locale} illustrated/>
   </HomeMotion>;
 }
