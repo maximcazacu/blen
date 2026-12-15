@@ -2,9 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export function usePresentationMotion<T extends HTMLElement>(rootMargin = "0px") {
-  const ref = useRef<T>(null);
-  const [inView, setInView] = useState(false);
+export function useMotionPreferences() {
   const [reduced, setReduced] = useState(true);
   const [pageVisible, setPageVisible] = useState(true);
 
@@ -17,6 +15,21 @@ export function usePresentationMotion<T extends HTMLElement>(rootMargin = "0px")
     preference.addEventListener("change", updatePreference);
     document.addEventListener("visibilitychange", updateVisibility);
 
+    return () => {
+      preference.removeEventListener("change", updatePreference);
+      document.removeEventListener("visibilitychange", updateVisibility);
+    };
+  }, []);
+
+  return { reduced, pageVisible };
+}
+
+export function usePresentationMotion<T extends HTMLElement>(rootMargin = "0px") {
+  const ref = useRef<T>(null);
+  const [inView, setInView] = useState(false);
+  const { reduced, pageVisible } = useMotionPreferences();
+
+  useEffect(() => {
     const element = ref.current;
     const observer = "IntersectionObserver" in window
       ? new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { rootMargin, threshold: 0.15 })
@@ -24,12 +37,8 @@ export function usePresentationMotion<T extends HTMLElement>(rootMargin = "0px")
     if (element && observer) observer.observe(element);
     else setInView(true);
 
-    return () => {
-      observer?.disconnect();
-      preference.removeEventListener("change", updatePreference);
-      document.removeEventListener("visibilitychange", updateVisibility);
-    };
+    return () => observer?.disconnect();
   }, [rootMargin]);
 
-  return { ref, reduced, pageVisible, active: inView && pageVisible };
+  return { ref, reduced, active: inView && pageVisible };
 }

@@ -24,7 +24,7 @@ test("the homepage illustration respects pause, visibility, and live motion pref
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/en");
   const stack = page.locator(".automation-stack");
-  const ribbon = stack.locator("canvas.pulse-ribbon");
+  const ribbon = page.locator("canvas.pulse-ribbon");
   const frame = () => ribbonFrame(ribbon);
   const plate = stack.locator(".stack-top");
   const signal = stack.locator(".stack-signal").first();
@@ -93,6 +93,51 @@ test("the Pulse wave animates behind pricing and the footer while the hero sleep
     }
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect(stack.getByRole("button")).toHaveCount(0);
+    await expect.poll(() => ribbonFrame(ribbon)).toBeGreaterThan(0);
+    await expectFrozen(ribbon);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+  }
+});
+
+test("one Pulse background follows navigation and shares the homepage pause control", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1360, height: 900 });
+  await page.goto("/en");
+  const ribbon = page.locator("canvas.pulse-ribbon");
+  const toggle = page.locator("footer .wave-toggle");
+  await page.getByRole("button", { name: "Pause illustration" }).click();
+  await page.locator("header").getByRole("link", { name: "Services", exact: true }).click();
+  await expect(page).toHaveURL(/\/en\/services$/);
+  await expect(ribbon).toHaveCount(1);
+  await expect(ribbon).toHaveCSS("opacity", "0.3");
+  await expect(toggle).toHaveText("Resume background waves");
+  await expect.poll(() => ribbonFrame(ribbon)).toBeGreaterThan(0);
+  await expectFrozen(ribbon);
+  await toggle.click();
+  const frame = await ribbonFrame(ribbon);
+  await expect.poll(() => ribbonFrame(ribbon)).not.toBe(frame);
+  await page.locator("header .brand").click();
+  await expect(page.locator(".automation-stack")).toHaveAttribute("data-running", "true");
+  await expect(ribbon).toHaveCount(1);
+  await expect(ribbon).toHaveCSS("opacity", "1");
+});
+
+test("mobile pages animate the shared wave and honor reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const route of ["/ro/contact", "/en/builder", "/ro/terms", "/en/dashboard"]) {
+    await page.goto(route);
+    const ribbon = page.locator("canvas.pulse-ribbon");
+    await expect(ribbon).toHaveCount(1);
+    await expect(ribbon).toHaveCSS("pointer-events", "none");
+    const toggle = page.locator(".wave-toggle");
+    await expect(toggle).toHaveText(route.startsWith("/ro") ? "Oprește animația de fundal" : "Pause background waves");
+    const sample = await ribbonFrame(ribbon);
+    await expect.poll(() => ribbonFrame(ribbon)).not.toBe(sample);
+    await toggle.scrollIntoViewIfNeeded();
+    await expect(ribbon).toBeInViewport({ ratio: .99 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(toggle).toHaveCount(0);
     await expect.poll(() => ribbonFrame(ribbon)).toBeGreaterThan(0);
     await expectFrozen(ribbon);
     await page.emulateMedia({ reducedMotion: "no-preference" });

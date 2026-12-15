@@ -1,25 +1,29 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { PulseRibbon } from "./pulse-ribbon";
+import { useEffect, useRef, type ReactNode } from "react";
+import { usePulse } from "./pulse-background";
 import { Pause, Play } from "lucide-react";
 import { copy, type Locale } from "@/domain/catalog";
 import { usePresentationMotion } from "./use-presentation-motion";
 
 export function StackMotion({ children, locale }: { children: ReactNode; locale: Locale }) {
   // Exclude the sticky navigation when following the workflow anchor on phones.
-  const { ref, active, reduced, pageVisible } = usePresentationMotion<HTMLDivElement>("-72px 0px 0px");
-  const [paused, setPaused] = useState(false);
+  const { ref, active, reduced } = usePresentationMotion<HTMLDivElement>("-72px 0px 0px");
+  const { paused, toggle, setStack } = usePulse();
+  useEffect(() => {
+    setStack(ref.current);
+    return () => setStack(null);
+  }, [ref, setStack]);
+
   const label = paused
     ? copy(locale, ["Resume illustration", "Reia ilustrația"])
     : copy(locale, ["Pause illustration", "Oprește ilustrația"]);
 
   const running = active && !reduced && !paused;
   return <div ref={ref} className="automation-stack" data-running={running}>
-    <PulseRibbon running={pageVisible && !reduced && !paused} />
     <div className="stack-art">{children}</div>
     {!reduced && <button type="button" className="stack-toggle" title={label} aria-label={label}
-      onClick={() => setPaused(value => !value)}>
+      onClick={toggle}>
       {paused ? <Play size={16} aria-hidden /> : <Pause size={16} aria-hidden />}
     </button>}
   </div>;

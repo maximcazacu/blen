@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useMotionPreferences } from "./use-presentation-motion";
 
 type Opening = { height: number; top: number; center: number; span: number };
 
@@ -6,7 +7,7 @@ function drawRibbon(ctx: CanvasRenderingContext2D, width: number, height: number
   hero: Opening, time: number, gradient: CanvasGradient, scroll: number) {
   const phone = width <= 800;
   // Ease from the original glass stack composition into a continuous viewport wave.
-  const progress = Math.min(1, scroll / (hero.height * .85));
+  const progress = hero.height ? Math.min(1, scroll / (hero.height * .85)) : 1;
   const blend = progress * progress * (3 - 2 * progress);
   const mix = (start: number, end: number) => start + (end - start) * blend;
   const phase = scroll / Math.max(560, height) * 1.65 + time * .24;
@@ -57,23 +58,25 @@ function drawRibbon(ctx: CanvasRenderingContext2D, width: number, height: number
   }
 }
 
-export function PulseRibbon({ running }: { running: boolean }) {
+export function PulseRibbon({ paused, stack }: { paused: boolean; stack: HTMLDivElement | null }) {
+  // Media and visibility changes only affect the canvas, never the streamed page tree.
+  const { pageVisible, reduced } = useMotionPreferences();
+  const running = pageVisible && !reduced && !paused;
   const ref = useRef<HTMLCanvasElement>(null);
   const phase = useRef(2.5);
   const position = useRef(0);
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas?.getContext("2d");
-    const stack = canvas?.parentElement;
     const opening = stack?.parentElement;
-    if (!canvas || !ctx || !stack || !opening) return;
+    if (!canvas || !ctx) return;
 
     let draw = () => {};
-    let fadeDistance = 1;
+    let fadeDistance = 0;
     let lastShade = -1;
     // Keep contrast over text even when the visitor scrolls with animation paused.
     const shade = () => {
-      const progress = Math.max(0, Math.min(1, scrollY / fadeDistance));
+      const progress = fadeDistance ? Math.max(0, Math.min(1, scrollY / fadeDistance)) : 1;
       if (progress === lastShade) return;
       lastShade = progress;
       canvas.style.opacity = String(1 - .7 * progress);
@@ -89,12 +92,12 @@ export function PulseRibbon({ running }: { running: boolean }) {
       const gradient = ctx.createLinearGradient(0, 0, width, 0);
       ["#4b38ff", "#9744ff", "#ff3ead", "#ffa45d", "#ff4da6", "#8d31ff"]
         .forEach((value, i) => gradient.addColorStop(i / 5, value));
-      const top = opening.getBoundingClientRect().top + scrollY;
-      const hero = {
+      const top = opening ? opening.getBoundingClientRect().top + scrollY : 0;
+      const hero = opening && stack ? {
         top, height: opening.offsetHeight,
         center: top + stack.offsetTop + stack.offsetHeight * .54,
         span: Math.min(stack.offsetHeight * 1.14, opening.offsetHeight * .83),
-      };
+      } : { top: 0, height: 0, center: 0, span: 0 };
       fadeDistance = hero.height * .57;
       shade();
       draw = () => drawRibbon(ctx, width, height, hero, phase.current, gradient, position.current);
@@ -102,9 +105,11 @@ export function PulseRibbon({ running }: { running: boolean }) {
     };
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
-    observer.observe(stack);
-    observer.observe(opening);
-    window.addEventListener("scroll", shade, { passive: true });
+    if (stack && opening) {
+      observer.observe(stack);
+      observer.observe(opening);
+      window.addEventListener("scroll", shade, { passive: true });
+    }
     let frame = 0, last = 0;
     const tick = (now: number) => {
       if (now - last >= 32) {
@@ -116,21 +121,21 @@ export function PulseRibbon({ running }: { running: boolean }) {
       frame = requestAnimationFrame(tick);
     };
     const tilt = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
+      if (!stack || event.pointerType !== "mouse") return;
       stack.style.setProperty("--tilt-x", (event.clientX / innerWidth - .5) * 18 + "deg");
       stack.style.setProperty("--tilt-y", (.5 - event.clientY / innerHeight) * 16 + "deg");
     };
     if (running) {
       frame = requestAnimationFrame(tick);
-      opening.addEventListener("pointermove", tilt);
+      opening?.addEventListener("pointermove", tilt);
     }
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener("scroll", shade);
-      opening.removeEventListener("pointermove", tilt);
+      opening?.removeEventListener("pointermove", tilt);
     };
-  }, [running]);
+  }, [running, stack]);
 
   return <canvas className="pulse-ribbon" ref={ref} aria-hidden="true" />;
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PulseBackground, WaveControl } from "@/components/motion/pulse-background";
 import { Logo, Navigation, ReducedEffects } from "@/components/shell";
 import { copy, type Locale } from "@/domain/catalog";
 import { brand, indexingEnabled, opsName, siteDescription, siteOrigin, tagline } from "@/domain/site-config";
@@ -63,16 +64,23 @@ export default async function Layout({ children, params }: { children: React.Rea
   ];
   return <html lang={locale} data-scroll-behavior="smooth"><body>
     <a className="skip" href="#main">{t("Skip to content", "Sari la conținut")}</a>
-    <Navigation locale={locale} preview={preview} />
-    <main id="main" className="shell">{children}</main>
-    <footer><div className="footer-inner">
-      <div><Logo locale={locale} /><p>{t("Process consulting, automation and custom software.","Consultanță de proces, automatizare și software la comandă.")}</p>
-        <p><Link href={`/${locale}/provider`}>{t("Billing","Facturare")} · {provider.name}</Link></p>
-        {preview&&<p>{t("Local preview","Previzualizare locală")}</p>}<div className="footer-group"><ReducedEffects locale={locale}/></div></div>
-      {groups.map(group=><nav className="footer-group" key={group.title} aria-label={group.title}><strong>{group.title}</strong>
-        {group.links.map(([slug,label])=><Link key={slug} href={"/"+locale+"/"+slug}>{label}</Link>)}
-        {group.title===t("Legal","Informații legale")&&<a href={salUrl}>ANPC · SAL</a>}
-      </nav>)}
-    </div></footer>
+    <PulseBackground>
+      <Navigation locale={locale} preview={preview} />
+      <main id="main" className="shell">{children}</main>
+      <footer><div className="footer-inner">
+        <div><Logo locale={locale} /><p>{t("Process consulting, automation and custom software.","Consultanță de proces, automatizare și software la comandă.")}</p>
+          <p><Link href={`/${locale}/provider`}>{t("Billing","Facturare")} · {provider.name}</Link></p>
+          {preview&&<p>{t("Local preview","Previzualizare locală")}</p>}
+          <div className="footer-group">
+            <ReducedEffects locale={locale} />
+            <WaveControl locale={locale} />
+          </div>
+        </div>
+        {groups.map(group=><nav className="footer-group" key={group.title} aria-label={group.title}><strong>{group.title}</strong>
+          {group.links.map(([slug,label])=><Link key={slug} href={"/"+locale+"/"+slug}>{label}</Link>)}
+          {group.title===t("Legal","Informații legale")&&<a href={salUrl}>ANPC · SAL</a>}
+        </nav>)}
+      </div></footer>
+    </PulseBackground>
   </body></html>;
 }
